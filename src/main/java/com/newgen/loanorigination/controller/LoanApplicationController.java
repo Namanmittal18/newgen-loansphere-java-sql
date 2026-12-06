@@ -68,6 +68,7 @@ public class LoanApplicationController {
         }
 
         model.addAttribute("application", app);
+        model.addAttribute("app", app);
         model.addAttribute("customers", customerService.getAllCustomers());
         return "applications/create";
     }
@@ -92,6 +93,7 @@ public class LoanApplicationController {
         List<ApplicationHistory> history = loanApplicationService.getApplicationHistory(id);
 
         model.addAttribute("application", application);
+        model.addAttribute("app", application);
         model.addAttribute("historyList", history);
         return "applications/view";
     }

@@ -4,47 +4,47 @@
 <body>
 <div id="reportsContent">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Standard SQL Management Reports</h3>
-            <p class="text-muted small mb-0">Direct SQL aggregation, joins, GROUP BY, and HAVING reporting engine based on database/reports.sql.</p>
+            <h1 class="ls-page-title">Standard SQL Management Reports</h1>
+            <p class="ls-page-subtitle">Direct SQL aggregation, joins, GROUP BY, and HAVING reporting engine based on database/reports.sql.</p>
         </div>
     </div>
 
     <!-- Report Tabs -->
-    <ul class="nav nav-tabs nav-fill mb-4">
+    <ul class="nav nav-tabs ls-report-tabs flex-nowrap overflow-auto mb-4" role="tablist">
         <li class="nav-item">
-            <a th:class="'nav-link fw-semibold ' + (${activeTab == 'register' or activeTab == null} ? 'active text-primary' : 'text-secondary')"
+            <a th:class="'nav-link text-nowrap ' + (${activeTab == 'register' or activeTab == null} ? 'active' : '')"
                th:href="@{/reports?tab=register}">
                 <i class="bi bi-card-checklist me-1"></i> 1. Application Register
             </a>
         </li>
         <li class="nav-item">
-            <a th:class="'nav-link fw-semibold ' + (${activeTab == 'pipeline'} ? 'active text-primary' : 'text-secondary')"
+            <a th:class="'nav-link text-nowrap ' + (${activeTab == 'pipeline'} ? 'active' : '')"
                th:href="@{/reports?tab=pipeline}">
                 <i class="bi bi-funnel me-1"></i> 2. Product Pipeline
             </a>
         </li>
         <li class="nav-item">
-            <a th:class="'nav-link fw-semibold ' + (${activeTab == 'disbursement'} ? 'active text-primary' : 'text-secondary')"
+            <a th:class="'nav-link text-nowrap ' + (${activeTab == 'disbursement'} ? 'active' : '')"
                th:href="@{/reports?tab=disbursement}">
                 <i class="bi bi-calendar3 me-1"></i> 3. Disbursements
             </a>
         </li>
         <li class="nav-item">
-            <a th:class="'nav-link fw-semibold ' + (${activeTab == 'overdue'} ? 'active text-primary' : 'text-secondary')"
+            <a th:class="'nav-link text-nowrap ' + (${activeTab == 'overdue'} ? 'active' : '')"
                th:href="@{/reports?tab=overdue}">
                 <i class="bi bi-alarm me-1"></i> 4. Overdue Reviews
             </a>
         </li>
         <li class="nav-item">
-            <a th:class="'nav-link fw-semibold ' + (${activeTab == 'nodisb'} ? 'active text-primary' : 'text-secondary')"
+            <a th:class="'nav-link text-nowrap ' + (${activeTab == 'nodisb'} ? 'active' : '')"
                th:href="@{/reports?tab=nodisb}">
                 <i class="bi bi-person-x me-1"></i> 5. Zero Disbursement
             </a>
         </li>
         <li class="nav-item">
-            <a th:class="'nav-link fw-semibold ' + (${activeTab == 'repeat'} ? 'active text-primary' : 'text-secondary')"
+            <a th:class="'nav-link text-nowrap ' + (${activeTab == 'repeat'} ? 'active' : '')"
                th:href="@{/reports?tab=repeat}">
                 <i class="bi bi-people-fill me-1"></i> 6. Repeat Applicants
             </a>

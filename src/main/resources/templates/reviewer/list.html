@@ -4,26 +4,26 @@
 <body>
 <div id="reviewerListContent">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Reviewer Workspace</h3>
-            <p class="text-muted small mb-0">Underwriting queue for applications that passed automated eligibility (status: UNDER_REVIEW).</p>
+            <h1 class="ls-page-title">Reviewer Workspace</h1>
+            <p class="ls-page-subtitle">Underwriting queue for applications that passed automated eligibility (status: UNDER_REVIEW).</p>
         </div>
-        <span class="badge bg-warning text-dark fs-6 px-3 py-2" th:text="${#lists.size(pendingApplications)} + ' Pending Cases'">0 Pending</span>
+        <span class="badge badge-status-UNDER_REVIEW fs-6 px-3 py-2" th:text="${#lists.size(pendingApplications)} + ' Pending Cases'">0 Pending</span>
     </div>
 
     <!-- Reviewer Queue Table -->
-    <div class="card card-custom p-3">
+    <div class="ls-card p-3">
         <div class="table-responsive">
-            <table class="table table-custom table-hover align-middle mb-0">
+            <table class="table table-custom table-hover align-middle">
                 <thead>
                     <tr>
                         <th>Application No</th>
                         <th>Customer</th>
                         <th>Product</th>
-                        <th>Requested Amount</th>
-                        <th>Proposed EMI</th>
-                        <th>FOIR %</th>
+                        <th class="text-end">Requested Amount</th>
+                        <th class="text-end">Proposed EMI</th>
+                        <th class="text-end">FOIR %</th>
                         <th>Submitted At</th>
                         <th class="text-end">Underwriting Action</th>
                     </tr>
@@ -33,19 +33,25 @@
                         <td class="fw-bold">
                             <a th:href="@{'/reviewer/' + ${app.applicationId}}" th:text="${app.applicationNumber}" class="text-decoration-none">APP-0000</a>
                         </td>
-                        <td class="fw-semibold" th:text="${app.customer != null ? app.customer.fullName : 'Customer #' + app.customerId}">Name</td>
                         <td>
-                            <span class="badge bg-secondary" th:text="${app.productType}">PERSONAL</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="ls-avatar"
+                                      th:text="${app.customer != null && app.customer.fullName != null ? #strings.substring(app.customer.fullName, 0, 2) : 'CU'}">CU</span>
+                                <span class="fw-semibold" th:text="${app.customer != null ? app.customer.fullName : 'Customer #' + app.customerId}">Name</span>
+                            </div>
                         </td>
-                        <td class="fw-bold" th:text="${'₹' + #numbers.formatDecimal(app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
-                        <td th:text="${'₹' + #numbers.formatDecimal(app.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
                         <td>
-                            <span class="badge bg-success" th:text="${app.foirPercentage + '%'}">46.28%</span>
+                            <span th:class="'badge ls-product-' + ${app.productType}" th:text="${app.productType}">PERSONAL</span>
+                        </td>
+                        <td class="text-end fw-bold" th:text="${'₹' + #numbers.formatDecimal(app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                        <td class="text-end" th:text="${'₹' + #numbers.formatDecimal(app.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
+                        <td class="text-end">
+                            <span class="badge badge-status-EXIT" th:text="${app.foirPercentage + '%'}">46.28%</span>
                         </td>
                         <td th:text="${app.submittedAt != null ? #temporals.format(app.submittedAt, 'dd-MMM-yyyy HH:mm') : '-'}">Timestamp</td>
                         <td class="text-end">
                             <a th:href="@{'/reviewer/' + ${app.applicationId}}" class="btn btn-sm btn-primary">
-                                <i class="bi bi-pencil-square me-1"></i> Review & Decide
+                                <i class="bi bi-pencil-square me-1"></i> Review &amp; Decide
                             </a>
                         </td>
                     </tr>

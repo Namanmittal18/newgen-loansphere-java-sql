@@ -39,8 +39,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class ColdRestartPersistenceTest {
 
-    private static final String DEFAULT_MYSQL_URL =
-            "jdbc:mysql://localhost:3306/newgen_loan_origination?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata";
     private static final String DEFAULT_USER = "root";
     private static final String DEFAULT_PASSWORD = "";
 
@@ -55,15 +53,18 @@ public class ColdRestartPersistenceTest {
 
     @BeforeAll
     static void checkMySqlConnectivity() {
-        String url = System.getProperty("mysql.url", System.getenv().getOrDefault("DB_URL", DEFAULT_MYSQL_URL));
+        String url = TestDatabaseGuard.resolveAndValidateTestUrl();
         String user = System.getProperty("mysql.user", System.getenv().getOrDefault("DB_USERNAME", DEFAULT_USER));
         String pass = System.getProperty("mysql.password", System.getenv().getOrDefault("DB_PASSWORD", DEFAULT_PASSWORD));
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             try (Connection conn = DriverManager.getConnection(url, user, pass)) {
+                TestDatabaseGuard.verifyCatalog(conn);
                 mySqlAvailable = true;
             }
+        } catch (IllegalStateException e) {
+            throw e;
         } catch (Exception e) {
             mySqlAvailable = false;
         }
@@ -89,7 +90,7 @@ public class ColdRestartPersistenceTest {
         OverdueReviewScheduler overdueReviewScheduler;
 
         ApplicationContextContainer() {
-            String url = System.getProperty("mysql.url", System.getenv().getOrDefault("DB_URL", DEFAULT_MYSQL_URL));
+            String url = TestDatabaseGuard.resolveAndValidateTestUrl();
             String user = System.getProperty("mysql.user", System.getenv().getOrDefault("DB_USERNAME", DEFAULT_USER));
             String pass = System.getProperty("mysql.password", System.getenv().getOrDefault("DB_PASSWORD", DEFAULT_PASSWORD));
 

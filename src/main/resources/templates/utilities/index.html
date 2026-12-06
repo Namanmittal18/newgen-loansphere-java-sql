@@ -1,18 +1,60 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/main :: html(content=~{::div#utilitiesContent}, pageTitle='System Utilities')}">
+      th:replace="~{layout/main :: html(content=~{::div#utilitiesContent}, pageTitle='System Operations')}">
 <body>
 <div id="utilitiesContent">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h3 class="fw-bold mb-1">System Background Utilities Control Center</h3>
-            <p class="text-muted small mb-0">Manage and manually trigger background daemon workers with transaction integrity and repeat-run protection.</p>
+            <h1 class="ls-page-title">System Operations</h1>
+            <p class="ls-page-subtitle">Manage background utilities, SLA alerts, and Core Banking synchronization.</p>
         </div>
-        <div>
-            <span class="badge bg-light text-dark border p-2">
-                <i class="bi bi-clock me-1"></i> Current Business Date: <strong th:text="${currentBusinessDate}">2026-11-23</strong>
-            </span>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-white border rounded-3 shadow-sm">
+            <i class="bi bi-calendar3 text-primary"></i>
+            <span class="small text-muted">Business Date:</span>
+            <strong class="small" th:text="${currentBusinessDate}">2026-11-23</strong>
+        </div>
+    </div>
+
+    <!-- 4 Overview KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="ls-kpi-card d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="ls-kpi-label">Background Utilities</div>
+                    <div class="ls-kpi-value">2</div>
+                </div>
+                <div class="ls-kpi-icon ice"><i class="bi bi-cpu"></i></div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ls-kpi-card d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="ls-kpi-label">Active Alerts</div>
+                    <div class="ls-kpi-value" th:text="${#lists.size(alerts)}">0</div>
+                </div>
+                <div class="ls-kpi-icon cream"><i class="bi bi-bell"></i></div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ls-kpi-card d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="ls-kpi-label">Core Banking Records</div>
+                    <div class="ls-kpi-value" th:text="${#lists.size(coreBankingRecords)}">0</div>
+                </div>
+                <div class="ls-kpi-icon mint"><i class="bi bi-bank2"></i></div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="ls-kpi-card d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="ls-kpi-label">Successful Executions</div>
+                    <div class="ls-kpi-value"
+                         th:text="${#lists.size(utilityRuns.?[result != null and result.name() == 'SUCCESS'])}">0</div>
+                </div>
+                <div class="ls-kpi-icon lavender"><i class="bi bi-check2-circle"></i></div>
+            </div>
         </div>
     </div>
 
@@ -20,24 +62,29 @@
     <div class="row g-4 mb-4">
         <!-- 1. Overdue Review Utility Card -->
         <div class="col-lg-6">
-            <div class="card card-custom p-4 h-100 border-start border-4 border-warning">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <h5 class="fw-bold text-dark"><i class="bi bi-alarm-fill text-warning me-2"></i>1. Overdue Review Utility</h5>
-                    <span class="badge bg-warning text-dark">Daily Scheduled</span>
+            <div class="ls-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="ls-kpi-icon cream"><i class="bi bi-alarm"></i></div>
+                        <div>
+                            <h2 class="ls-section-title mb-0">Overdue Review Utility</h2>
+                            <span class="badge badge-status-UNDER_REVIEW mt-1">Daily Scheduled</span>
+                        </div>
+                    </div>
                 </div>
-                <p class="text-muted small">
-                    Monitors applications in <code>UNDER_REVIEW</code>. Applications with > 2 calendar days waiting are flagged with a persistent <code>REVIEW_OVERDUE</code> alert. Exports all pending reviews to CSV (<code>pending_reviews_YYYYMMDD.csv</code>).
+                <p class="text-muted small mb-4">
+                    Flags <code>UNDER_REVIEW</code> applications waiting &gt; 2 calendar days with <code>REVIEW_OVERDUE</code> alerts and exports <code>pending_reviews_YYYYMMDD.csv</code>.
                 </p>
 
                 <form th:action="@{/utilities/overdue/run}" method="post" class="mt-auto pt-3 border-top">
-                    <div class="row g-2 align-items-center">
+                    <div class="row g-2 align-items-end">
                         <div class="col-sm-7">
-                            <label class="form-label small text-muted mb-1">Simulate Business Date (Testing):</label>
-                            <input type="date" name="simulatedDate" class="form-control form-control-sm" th:value="${currentBusinessDate}">
+                            <label for="simulatedDateInput" class="form-label small fw-semibold text-muted mb-1">Simulate Business Date</label>
+                            <input id="simulatedDateInput" type="date" name="simulatedDate" class="form-control" th:value="${currentBusinessDate}">
                         </div>
-                        <div class="col-sm-5 d-flex align-items-end">
-                            <button type="submit" class="btn btn-warning text-dark fw-bold w-100 mt-auto">
-                                <i class="bi bi-play-circle-fill me-1"></i> Run Utility Now
+                        <div class="col-sm-5">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-play-circle me-1"></i> Run Utility Now
                             </button>
                         </div>
                     </div>
@@ -47,20 +94,25 @@
 
         <!-- 2. CoreDataPush Utility Card -->
         <div class="col-lg-6">
-            <div class="card card-custom p-4 h-100 border-start border-4 border-success">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <h5 class="fw-bold text-dark"><i class="bi bi-arrow-repeat text-success me-2"></i>2. CoreDataPush Utility</h5>
-                    <span class="badge bg-success">Continuous Daemon</span>
+            <div class="ls-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="ls-kpi-icon mint"><i class="bi bi-arrow-repeat"></i></div>
+                        <div>
+                            <h2 class="ls-section-title mb-0">CoreDataPush Utility</h2>
+                            <span class="badge badge-status-EXIT mt-1">Continuous Daemon</span>
+                        </div>
+                    </div>
                 </div>
-                <p class="text-muted small">
-                    Claims all cases in <code>DISBURSED</code> stage, inserts customer, loan and disbursement information into <code>NG_CORE_BANKING</code>, and atomically advances application to <code>EXIT</code>. Idempotent and crash-safe.
+                <p class="text-muted small mb-4">
+                    Claims <code>DISBURSED</code> applications, writes records to <code>NG_CORE_BANKING</code>, and atomically advances status to <code>EXIT</code>.
                 </p>
 
                 <form th:action="@{/utilities/corepush/run}" method="post" class="mt-auto pt-3 border-top">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="small text-muted">Destination: <code>NG_CORE_BANKING</code> table</span>
-                        <button type="submit" class="btn btn-success fw-bold">
-                            <i class="bi bi-cloud-upload-fill me-1"></i> Run CoreDataPush Now
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small text-muted">Destination: <code>NG_CORE_BANKING</code></span>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-cloud-upload me-1"></i> Run CoreDataPush Now
                         </button>
                     </div>
                 </form>
@@ -68,114 +120,140 @@
         </div>
     </div>
 
-    <!-- Active System Alerts -->
-    <div class="card card-custom p-4 mb-4">
-        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-bell-fill me-2 text-warning"></i>Active System Alerts (SYSTEM_ALERTS)</h5>
-        <div class="table-responsive">
-            <table class="table table-custom table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Alert ID</th>
-                        <th>Application Number</th>
-                        <th>Customer</th>
-                        <th>Alert Type</th>
-                        <th>Generated Timestamp</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="a : ${alerts}">
-                        <td th:text="${a.alertId}">1</td>
-                        <td class="fw-bold">
-                            <a th:href="@{'/applications/' + ${a.applicationId}}" th:text="${a.applicationNumber != null ? a.applicationNumber : 'App #' + a.applicationId}">APP-000</a>
-                        </td>
-                        <td th:text="${a.customerName != null ? a.customerName : '-'}">Customer</td>
-                        <td>
-                            <span class="badge bg-danger" th:text="${a.alertType}">REVIEW_OVERDUE</span>
-                        </td>
-                        <td th:text="${a.createdAt != null ? #temporals.format(a.createdAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Timestamp</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(alerts)}">
-                        <td colspan="5" class="text-center py-4 text-muted">No system alerts recorded.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <!-- Tabbed Operations Records Workspace -->
+    <div class="ls-card p-3">
+        <ul class="nav nav-tabs ls-report-tabs flex-nowrap overflow-auto mb-3" id="opsRecordsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active text-nowrap" id="alerts-tab" data-bs-toggle="tab" data-bs-target="#alerts-pane"
+                        type="button" role="tab" aria-controls="alerts-pane" aria-selected="true">
+                    <i class="bi bi-bell me-1"></i> System Alerts
+                    <span class="badge badge-status-UNDER_REVIEW ms-1" th:text="${#lists.size(alerts)}">0</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-nowrap" id="corebanking-tab" data-bs-toggle="tab" data-bs-target="#corebanking-pane"
+                        type="button" role="tab" aria-controls="corebanking-pane" aria-selected="false">
+                    <i class="bi bi-bank2 me-1"></i> Core Banking Records
+                    <span class="badge badge-status-EXIT ms-1" th:text="${#lists.size(coreBankingRecords)}">0</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-nowrap" id="history-tab" data-bs-toggle="tab" data-bs-target="#history-pane"
+                        type="button" role="tab" aria-controls="history-pane" aria-selected="false">
+                    <i class="bi bi-clock-history me-1"></i> Execution History
+                    <span class="badge badge-status-CREDIT_APPROVAL ms-1" th:text="${#lists.size(utilityRuns)}">0</span>
+                </button>
+            </li>
+        </ul>
 
-    <!-- Core Banking Integration Table -->
-    <div class="card card-custom p-4 mb-4">
-        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-bank2 me-2"></i>Core Banking Integration Records (NG_CORE_BANKING)</h5>
-        <div class="table-responsive">
-            <table class="table table-custom table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Core ID</th>
-                        <th>Application ID</th>
-                        <th>Customer Name</th>
-                        <th>KYC Details</th>
-                        <th>Approved Amount</th>
-                        <th>Disbursed Amount</th>
-                        <th>Disbursed Date</th>
-                        <th>Pushed At</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="c : ${coreBankingRecords}">
-                        <td th:text="${c.coreBankingId}">1</td>
-                        <td class="fw-bold">
-                            <a th:href="@{'/applications/' + ${c.applicationId}}" th:text="'App #' + ${c.applicationId}">App</a>
-                        </td>
-                        <td class="fw-semibold" th:text="${c.customerName}">Name</td>
-                        <td th:text="${c.kycDetails}">AADHAAR</td>
-                        <td class="fw-bold" th:text="${'₹' + #numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
-                        <td class="fw-bold text-success" th:text="${'₹' + #numbers.formatDecimal(c.disbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
-                        <td th:text="${c.disbursedDate != null ? #temporals.format(c.disbursedDate, 'dd-MMM-yyyy HH:mm') : '-'}">Date</td>
-                        <td th:text="${c.pushedAt != null ? #temporals.format(c.pushedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Pushed</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(coreBankingRecords)}">
-                        <td colspan="8" class="text-center py-4 text-muted">No records pushed to NG_CORE_BANKING yet.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <div class="tab-content" id="opsRecordsTabContent">
+            <!-- Tab 1: System Alerts -->
+            <div class="tab-pane fade show active" id="alerts-pane" role="tabpanel" aria-labelledby="alerts-tab">
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Alert ID</th>
+                                <th>Application Number</th>
+                                <th>Customer</th>
+                                <th>Alert Type</th>
+                                <th>Generated Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="a : ${alerts}">
+                                <td th:text="${a.alertId}">1</td>
+                                <td class="fw-bold">
+                                    <a th:href="@{'/applications/' + ${a.applicationId}}" th:text="${a.applicationNumber != null ? a.applicationNumber : 'App #' + a.applicationId}" class="text-decoration-none">APP-000</a>
+                                </td>
+                                <td th:text="${a.customerName != null ? a.customerName : '-'}">Customer</td>
+                                <td>
+                                    <span class="badge badge-status-REJECTED" th:text="${a.alertType}">REVIEW_OVERDUE</span>
+                                </td>
+                                <td th:text="${a.createdAt != null ? #temporals.format(a.createdAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Timestamp</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(alerts)}">
+                                <td colspan="5" class="text-center py-4 text-muted">No system alerts recorded.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-    <!-- Utility Run Execution Log Table -->
-    <div class="card card-custom p-4">
-        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-cpu me-2"></i>Utility Execution History (UTILITY_RUN)</h5>
-        <div class="table-responsive">
-            <table class="table table-custom table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Run ID</th>
-                        <th>Utility Name</th>
-                        <th>Started At</th>
-                        <th>Completed At</th>
-                        <th>Result</th>
-                        <th>Processed</th>
-                        <th>Alerts Created</th>
-                        <th>Error Details</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="r : ${utilityRuns}">
-                        <td th:text="${r.runId}">1</td>
-                        <td class="fw-bold" th:text="${r.utilityName}">OVERDUE_REVIEW_JOB</td>
-                        <td th:text="${r.startedAt != null ? #temporals.format(r.startedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Started</td>
-                        <td th:text="${r.completedAt != null ? #temporals.format(r.completedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Completed</td>
-                        <td>
-                            <span th:class="'badge ' + (${r.result == T(com.newgen.loanorigination.model.enums.UtilityResult).SUCCESS} ? 'bg-success' : 'bg-danger')"
-                                  th:text="${r.result}">SUCCESS</span>
-                        </td>
-                        <td th:text="${r.applicationsProcessed}">0</td>
-                        <td th:text="${r.alertsCreated}">0</td>
-                        <td class="small text-danger" th:text="${r.errorMessage != null ? r.errorMessage : '-'}">-</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(utilityRuns)}">
-                        <td colspan="8" class="text-center py-4 text-muted">No utility executions recorded yet.</td>
-                    </tr>
-                </tbody>
-            </table>
+            <!-- Tab 2: Core Banking Records -->
+            <div class="tab-pane fade" id="corebanking-pane" role="tabpanel" aria-labelledby="corebanking-tab">
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Core ID</th>
+                                <th>Application ID</th>
+                                <th>Customer Name</th>
+                                <th>KYC Details</th>
+                                <th class="text-end">Approved Amount</th>
+                                <th class="text-end">Disbursed Amount</th>
+                                <th>Disbursed Date</th>
+                                <th>Pushed At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${coreBankingRecords}">
+                                <td th:text="${c.coreBankingId}">1</td>
+                                <td class="fw-bold">
+                                    <a th:href="@{'/applications/' + ${c.applicationId}}" th:text="'App #' + ${c.applicationId}" class="text-decoration-none">App</a>
+                                </td>
+                                <td class="fw-semibold" th:text="${c.customerName}">Name</td>
+                                <td th:text="${c.kycDetails}">AADHAAR</td>
+                                <td class="text-end fw-bold" th:text="${'₹' + #numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                                <td class="text-end fw-bold text-success" th:text="${'₹' + #numbers.formatDecimal(c.disbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                                <td th:text="${c.disbursedDate != null ? #temporals.format(c.disbursedDate, 'dd-MMM-yyyy HH:mm') : '-'}">Date</td>
+                                <td th:text="${c.pushedAt != null ? #temporals.format(c.pushedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Pushed</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(coreBankingRecords)}">
+                                <td colspan="8" class="text-center py-4 text-muted">No records pushed to NG_CORE_BANKING yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3: Execution History -->
+            <div class="tab-pane fade" id="history-pane" role="tabpanel" aria-labelledby="history-tab">
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Run ID</th>
+                                <th>Utility Name</th>
+                                <th>Started At</th>
+                                <th>Completed At</th>
+                                <th>Result</th>
+                                <th class="text-end">Processed</th>
+                                <th class="text-end">Alerts Created</th>
+                                <th>Error Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${utilityRuns}">
+                                <td th:text="${r.runId}">1</td>
+                                <td class="fw-bold" th:text="${r.utilityName}">OVERDUE_REVIEW_JOB</td>
+                                <td th:text="${r.startedAt != null ? #temporals.format(r.startedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Started</td>
+                                <td th:text="${r.completedAt != null ? #temporals.format(r.completedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Completed</td>
+                                <td>
+                                    <span th:class="'badge ' + (${r.result == T(com.newgen.loanorigination.model.enums.UtilityResult).SUCCESS} ? 'badge-status-EXIT' : 'badge-status-REJECTED')"
+                                          th:text="${r.result}">SUCCESS</span>
+                                </td>
+                                <td class="text-end" th:text="${r.applicationsProcessed}">0</td>
+                                <td class="text-end" th:text="${r.alertCreated}">0</td>
+                                <td class="small text-danger" th:text="${r.errorMessage != null ? r.errorMessage : '-'}">-</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(utilityRuns)}">
+                                <td colspan="8" class="text-center py-4 text-muted">No utility executions recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 

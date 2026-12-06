@@ -34,6 +34,7 @@ public class ReviewerController {
     public String reviewApplication(@PathVariable("id") Long id, Model model) {
         LoanApplication app = loanApplicationService.getApplicationById(id);
         model.addAttribute("application", app);
+        model.addAttribute("app", app);
         model.addAttribute("historyList", loanApplicationService.getApplicationHistory(id));
         return "reviewer/view";
     }

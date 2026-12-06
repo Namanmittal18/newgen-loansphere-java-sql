@@ -4,24 +4,26 @@
 <body>
 <div id="disbListContent">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Simulated Loan Disbursement</h3>
-            <p class="text-muted small mb-0">Atomic loan disbursement execution with globally unique reference generation and ledger recording.</p>
+            <h1 class="ls-page-title">Simulated Loan Disbursement</h1>
+            <p class="ls-page-subtitle">Atomic loan disbursement execution with globally unique reference generation and ledger recording.</p>
         </div>
-        <div class="text-end">
-            <span class="badge bg-success fs-6 px-3 py-2">
-                Total Disbursed: <span th:text="${'₹' + #numbers.formatDecimal(totalDisbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹0.00</span>
-            </span>
+        <div class="ls-kpi-card py-2 px-3 d-flex align-items-center gap-3">
+            <div class="ls-kpi-icon mint"><i class="bi bi-cash-coin"></i></div>
+            <div>
+                <div class="ls-kpi-label">Total Disbursed</div>
+                <div class="fs-5 fw-bold text-success" th:text="${'₹' + #numbers.formatDecimal(totalDisbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+            </div>
         </div>
     </div>
 
     <!-- Disbursement Confirmation Banner (if just executed) -->
-    <div th:if="${disbursementResponse}" class="card border-success border-2 shadow-sm mb-4">
-        <div class="card-header bg-success text-white fw-bold d-flex align-items-center">
+    <div th:if="${disbursementResponse}" class="ls-card border-success border-2 mb-4 overflow-hidden">
+        <div class="px-4 py-2 text-white fw-bold d-flex align-items-center" style="background-color: var(--ls-emerald);">
             <i class="bi bi-check-circle-fill fs-5 me-2"></i> LOAN DISBURSEMENT CONFIRMATION
         </div>
-        <div class="card-body bg-white">
+        <div class="p-4 bg-white">
             <div class="row g-3">
                 <div class="col-md-3">
                     <small class="text-muted d-block">Application Number</small>
@@ -41,11 +43,11 @@
                     <span class="badge bg-dark fs-6" th:text="${disbursementResponse.disbursementReference}">DISB-20261122-000101</span>
                 </div>
             </div>
-            <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
+            <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span class="small text-muted">
                     <i class="bi bi-clock me-1"></i> Disbursed at: <strong th:text="${#temporals.format(disbursementResponse.disbursedDate, 'dd-MMM-yyyy HH:mm:ss')}">Timestamp</strong>
                 </span>
-                <span class="badge bg-info text-dark">
+                <span class="badge badge-status-DISBURSED">
                     <i class="bi bi-arrow-repeat me-1"></i> Ready for CoreDataPush sync to NG_CORE_BANKING
                 </span>
             </div>
@@ -53,16 +55,16 @@
     </div>
 
     <!-- Ready for Disbursement Table -->
-    <div class="card card-custom p-4 mb-4">
-        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-hourglass-bottom me-2"></i>Applications Ready to Disburse</h5>
+    <div class="ls-card p-3 mb-4">
+        <h2 class="ls-section-title mb-3"><i class="bi bi-hourglass-bottom me-2 text-primary"></i>Applications Ready to Disburse</h2>
         <div class="table-responsive">
-            <table class="table table-custom table-hover align-middle mb-0">
+            <table class="table table-custom table-hover align-middle">
                 <thead>
                     <tr>
                         <th>Application No</th>
                         <th>Customer</th>
                         <th>Product</th>
-                        <th>Approved Amount</th>
+                        <th class="text-end">Approved Amount</th>
                         <th>Tenure</th>
                         <th>Reviewer Code</th>
                         <th>Sanction Date</th>
@@ -74,11 +76,17 @@
                         <td class="fw-bold">
                             <a th:href="@{'/applications/' + ${app.applicationId}}" th:text="${app.applicationNumber}" class="text-decoration-none">APP-0000</a>
                         </td>
-                        <td class="fw-semibold" th:text="${app.customer != null ? app.customer.fullName : 'Customer #' + app.customerId}">Name</td>
                         <td>
-                            <span class="badge bg-secondary" th:text="${app.productType}">PERSONAL</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="ls-avatar"
+                                      th:text="${app.customer != null && app.customer.fullName != null ? #strings.substring(app.customer.fullName, 0, 2) : 'CU'}">CU</span>
+                                <span class="fw-semibold" th:text="${app.customer != null ? app.customer.fullName : 'Customer #' + app.customerId}">Name</span>
+                            </div>
                         </td>
-                        <td class="fw-bold text-success fs-6"
+                        <td>
+                            <span th:class="'badge ls-product-' + ${app.productType}" th:text="${app.productType}">PERSONAL</span>
+                        </td>
+                        <td class="text-end fw-bold text-success"
                             th:text="${'₹' + #numbers.formatDecimal(app.approvedAmount != null ? app.approvedAmount : app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
                         <td th:text="${app.tenureMonths + ' Mos'}">12 Mos</td>
                         <td th:text="${app.reviewerCode}">REV-101</td>
@@ -87,7 +95,7 @@
                             <form th:action="@{'/disbursement/' + ${app.applicationId} + '/execute'}" method="post" class="d-inline"
                                   onsubmit="return confirm('Confirm simulated disbursement of full approved loan amount?');">
                                 <input type="hidden" name="performedBy" value="OPS_DISBURSEMENT_OFFICER">
-                                <button type="submit" class="btn btn-sm btn-success fw-bold">
+                                <button type="submit" class="btn btn-sm btn-success">
                                     <i class="bi bi-cash me-1"></i> Execute Disbursement
                                 </button>
                             </form>
@@ -102,16 +110,16 @@
     </div>
 
     <!-- Completed Disbursements Ledger -->
-    <div class="card card-custom p-4">
-        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-journal-check me-2"></i>Completed Disbursements Ledger</h5>
+    <div class="ls-card p-3">
+        <h2 class="ls-section-title mb-3"><i class="bi bi-journal-check me-2 text-success"></i>Completed Disbursements Ledger</h2>
         <div class="table-responsive">
-            <table class="table table-custom table-hover align-middle mb-0">
+            <table class="table table-custom table-hover align-middle">
                 <thead>
                     <tr>
                         <th>Disbursement ID</th>
                         <th>Reference Number</th>
                         <th>Application ID</th>
-                        <th>Disbursed Amount</th>
+                        <th class="text-end">Disbursed Amount</th>
                         <th>Disbursement Date</th>
                     </tr>
                 </thead>
@@ -119,12 +127,12 @@
                     <tr th:each="d : ${disbursements}">
                         <td th:text="${d.disbursementId}">1</td>
                         <td class="fw-bold">
-                            <span class="badge bg-dark" th:text="${d.disbursementReference}">DISB-20261122-000101</span>
+                            <span class="badge bg-dark font-monospace" th:text="${d.disbursementReference}">DISB-20261122-000101</span>
                         </td>
                         <td>
-                            <a th:href="@{'/applications/' + ${d.applicationId}}" th:text="'Application #' + ${d.applicationId}">App</a>
+                            <a th:href="@{'/applications/' + ${d.applicationId}}" th:text="'Application #' + ${d.applicationId}" class="text-decoration-none">App</a>
                         </td>
-                        <td class="fw-bold text-success"
+                        <td class="text-end fw-bold text-success"
                             th:text="${'₹' + #numbers.formatDecimal(d.amount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
                         <td th:text="${d.disbursedAt != null ? #temporals.format(d.disbursedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Timestamp</td>
                     </tr>

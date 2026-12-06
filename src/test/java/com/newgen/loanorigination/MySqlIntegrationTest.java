@@ -42,8 +42,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class MySqlIntegrationTest {
 
-    private static final String DEFAULT_MYSQL_URL =
-            "jdbc:mysql://localhost:3306/newgen_loan_origination?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata";
     private static final String DEFAULT_USER = "root";
     private static final String DEFAULT_PASSWORD = "";
 
@@ -75,13 +73,14 @@ public class MySqlIntegrationTest {
 
     @BeforeAll
     static void checkMySqlConnection() {
-        String url = System.getProperty("mysql.url", System.getenv().getOrDefault("DB_URL", DEFAULT_MYSQL_URL));
+        String url = TestDatabaseGuard.resolveAndValidateTestUrl();
         String user = System.getProperty("mysql.user", System.getenv().getOrDefault("DB_USERNAME", DEFAULT_USER));
         String pass = System.getProperty("mysql.password", System.getenv().getOrDefault("DB_PASSWORD", DEFAULT_PASSWORD));
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             try (Connection conn = DriverManager.getConnection(url, user, pass)) {
+                TestDatabaseGuard.verifyCatalog(conn);
                 mySqlAvailable = true;
                 connectionMessage = "Connected to MySQL: " + conn.getMetaData().getDatabaseProductVersion();
                 System.out.println("[MySQL Integration Test] " + connectionMessage);
@@ -133,6 +132,8 @@ public class MySqlIntegrationTest {
                 overdueReviewScheduler = new OverdueReviewScheduler(
                         loanApplicationDAO, customerDAO, alertDAO, utilityRunDAO, businessClock);
             }
+        } catch (IllegalStateException e) {
+            throw e;
         } catch (Exception e) {
             mySqlAvailable = false;
             connectionMessage = "MySQL server is offline or unreachable at " + url + " (" + e.getMessage() + ")";
@@ -341,6 +342,8 @@ public class MySqlIntegrationTest {
                 jdbcTemplate.update("DELETE FROM customer WHERE customer_id = ?", custId);
             }
             System.out.println("[MySQL Integration Test] Cleaned up isolated test records.");
+        } catch (IllegalStateException e) {
+            throw e;
         } catch (Exception e) {
             System.err.println("[MySQL Integration Test] Cleanup warning: " + e.getMessage());
         }

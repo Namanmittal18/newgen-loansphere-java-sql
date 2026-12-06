@@ -12,16 +12,16 @@ $$\text{Customer Registration} \longrightarrow \text{Loan Application} \longrigh
 ---
 
 ## 2. Technology Stack
-- **Language**: Java 17 or above (Temurin / OpenJDK).
+- **Language**: Java 17 compatibility target (configured in `pom.xml`, verified on local OpenJDK 27.0.1.1).
 - **Architecture**: Layered MVC (Model, DAO, Service, Controller, Console, Scheduler, Utility).
 - **Data Access**: **Pure JDBC** with `PreparedStatement` and Spring `JdbcTemplate` in dedicated DAO classes (**No Hibernate / JPA**).
-- **Database**: MySQL 8.x (InnoDB engine, UTF8mb4, relational constraints, foreign keys, indexes).
-- **Web UI**: Spring Boot 3.3.x, Thymeleaf, Bootstrap 5, Chart.js.
+- **Database**: MySQL (verified against local Homebrew MySQL Community Server Ver 26.10.0; InnoDB engine, UTF8mb4, relational constraints, foreign keys, indexes).
+- **Web UI**: Spring Boot 3.3.5, Thymeleaf, Bootstrap 5, Chart.js.
 - **Console UI**: Dedicated 13-menu interactive Java CLI.
-- **Financial Calculation Engine**: Pure `BigDecimal` arithmetic with `RoundingMode.HALF_UP` and Indian currency formatting (`₹##,##,###.##`).
-- **Document Generation**: OpenPDF for vector-rendered Loan Sanction & Application Form PDF generation.
+- **Financial Calculation Engine**: Pure `BigDecimal` arithmetic with `RoundingMode.HALF_UP` (`MathContext.DECIMAL64`) and Indian currency formatting (`₹##,##,###.##`).
+- **Document Generation**: OpenPDF 1.3.40 for vector-rendered Loan Sanction & Application Form PDF generation.
 - **Background Schedulers**: `ScheduledExecutorService` / Spring Schedulers for Overdue Review and CoreDataPush daemons.
-- **Testing**: JUnit 5, Mockito, AssertJ (55 automated tests executed & passed; 0 failures, 0 errors, 0 skipped; includes live MySQL integration tests, multi-table transaction rollback, automated OpenPDF application form verification, and database cold restart persistence).
+- **Testing**: JUnit 5, Mockito, AssertJ (62 automated tests executed & passed; 0 failures, 0 errors, 0 skipped; includes live MySQL integration tests on isolated `newgen_loan_origination_test`, `TestDatabaseGuard` safety tests, multi-table transaction rollback, automated OpenPDF application form verification, and database cold restart persistence).
 
 ---
 
@@ -63,7 +63,7 @@ Java Project/
     │       ├── application.properties    # Central configuration
     │       └── templates/                # Bootstrap 5 + Thymeleaf HTML views
     └── test/
-        └── java/com/newgen/loanorigination/ # JUnit 5 test suites (35 automated unit & integration tests)
+        └── java/com/newgen/loanorigination/ # JUnit 5 test suites (62 automated unit & integration tests across 14 test classes)
 ```
 
 ---
@@ -167,7 +167,7 @@ mvn test
 
 ### Automated Verification Status
 
-- **Automated Unit & Integration Tests**: **55 Passed, 0 Failed, 0 Errors, 0 Skipped** across 13 test classes (`BUILD SUCCESS`).
+- **Automated Unit & Integration Tests**: **62 Passed, 0 Failed, 0 Errors, 0 Skipped** across 14 test classes (`BUILD SUCCESS`).
   - Core Domain & Calculation Unit Tests (33 tests): **PASS** (includes CurrencyFormatter Indian numbering regression test).
   - Multi-Table Transaction Rollback (`TransactionRollbackTest` - 3 tests against real relational tables): **PASS**.
   - Dedicated Live MySQL Integration Suite (`MySqlIntegrationTest` - 9 tests executed against live MySQL 8.x/26.x on port 3306): **PASS**.

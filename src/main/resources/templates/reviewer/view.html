@@ -6,7 +6,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Underwriting Review: <span th:text="${application.applicationNumber}">APP-000</span></h3>
+            <h3 class="fw-bold mb-1">Underwriting Review: <span th:text="${app.applicationNumber}">APP-000</span></h3>
             <span class="badge badge-status-UNDER_REVIEW fs-6">UNDER_REVIEW</span>
         </div>
         <a th:href="@{/reviewer}" class="btn btn-outline-secondary">
@@ -19,31 +19,31 @@
         <div class="col-lg-6">
             <div class="card card-custom p-4 h-100">
                 <h5 class="fw-bold text-primary mb-3"><i class="bi bi-person-bounding-box me-2"></i>Applicant Verification</h5>
-                <div th:if="${application.customer != null}">
+                <div th:if="${app.customer != null}">
                     <table class="table table-sm table-borderless">
                         <tr>
                             <th class="text-muted w-40">Applicant Name:</th>
-                            <td class="fw-bold fs-6" th:text="${application.customer.fullName}">Name</td>
+                            <td class="fw-bold fs-6" th:text="${app.customer.fullName}">Name</td>
                         </tr>
                         <tr>
                             <th class="text-muted">Customer Code:</th>
-                            <td th:text="${application.customer.customerCode}">CUST-000</td>
+                            <td th:text="${app.customer.customerCode}">CUST-000</td>
                         </tr>
                         <tr>
                             <th class="text-muted">Date of Birth:</th>
-                            <td th:text="${#temporals.format(application.customer.dateOfBirth, 'dd-MMM-yyyy')}">DOB</td>
+                            <td th:text="${#temporals.format(app.customer.dateOfBirth, 'dd-MMM-yyyy')}">DOB</td>
                         </tr>
                         <tr>
                             <th class="text-muted">Mobile Number:</th>
-                            <td th:text="${application.customer.mobileNumber}">9876543210</td>
+                            <td th:text="${app.customer.mobileNumber}">9876543210</td>
                         </tr>
                         <tr>
                             <th class="text-muted">KYC Document:</th>
-                            <td class="fw-bold" th:text="${application.customer.kycType + ': ' + application.customer.kycReference}">KYC</td>
+                            <td class="fw-bold" th:text="${app.customer.kycType + ': ' + app.customer.kycReference}">KYC</td>
                         </tr>
                         <tr>
                             <th class="text-muted">Residential Address:</th>
-                            <td th:text="${application.customer.getFullAddress()}">Full Address</td>
+                            <td th:text="${app.customer.getFullAddress()}">Full Address</td>
                         </tr>
                     </table>
                 </div>
@@ -57,34 +57,34 @@
                 <table class="table table-sm table-borderless">
                     <tr>
                         <th class="text-muted w-40">Product:</th>
-                        <td><span class="badge bg-secondary" th:text="${application.productType}">PERSONAL</span></td>
+                        <td><span class="badge bg-secondary" th:text="${app.productType}">PERSONAL</span></td>
                     </tr>
                     <tr>
                         <th class="text-muted">Requested Amount:</th>
                         <td class="fw-bold fs-5 text-primary"
-                            th:text="${'₹' + #numbers.formatDecimal(application.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                            th:text="${'₹' + #numbers.formatDecimal(app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Tenure:</th>
-                        <td th:text="${application.tenureMonths + ' Months'}">12 Months</td>
+                        <td th:text="${app.tenureMonths + ' Months'}">12 Months</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Net Monthly Income:</th>
-                        <td th:text="${'₹' + #numbers.formatDecimal(application.monthlyNetIncome, 1, 'COMMA', 2, 'POINT')}">₹30,000.00</td>
+                        <td th:text="${'₹' + #numbers.formatDecimal(app.monthlyNetIncome, 1, 'COMMA', 2, 'POINT')}">₹30,000.00</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Existing Monthly Obligations:</th>
-                        <td th:text="${'₹' + #numbers.formatDecimal(application.existingMonthlyObligations, 1, 'COMMA', 2, 'POINT')}">₹5,000.00</td>
+                        <td th:text="${'₹' + #numbers.formatDecimal(app.existingMonthlyObligations, 1, 'COMMA', 2, 'POINT')}">₹5,000.00</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Calculated Monthly EMI:</th>
                         <td class="fw-bold text-primary"
-                            th:text="${'₹' + #numbers.formatDecimal(application.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
+                            th:text="${'₹' + #numbers.formatDecimal(app.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Calculated FOIR:</th>
                         <td>
-                            <span class="badge bg-success fs-6" th:text="${application.foirPercentage + '% (Limit: 50%)'}">46.28%</span>
+                            <span class="badge bg-success fs-6" th:text="${app.foirPercentage + '% (Limit: 50%)'}">46.28%</span>
                         </td>
                     </tr>
                 </table>
@@ -95,7 +95,7 @@
     <!-- Reviewer Decision Action Form -->
     <div class="card card-custom p-4 border-2 border-primary mb-4">
         <h5 class="fw-bold text-primary mb-3"><i class="bi bi-check2-square me-2"></i>Record Reviewer Decision</h5>
-        <form th:action="@{'/reviewer/' + ${application.applicationId} + '/decision'}" method="post">
+        <form th:action="@{'/reviewer/' + ${app.applicationId} + '/decision'}" method="post">
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
                     <label class="form-label fw-semibold">Reviewer Staff Code <span class="text-danger">*</span></label>

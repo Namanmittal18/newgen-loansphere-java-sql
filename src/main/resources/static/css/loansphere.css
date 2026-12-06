@@ -1,0 +1,646 @@
+/* ============================================================================
+   LoanSphere — Enterprise Fintech Design System
+   ============================================================================ */
+:root {
+    --ls-navy: #142540;
+    --ls-navy-hover: #1d3559;
+    --ls-royal: #3578EE;
+    --ls-royal-dark: #225cc4;
+    --ls-deep-blue: #214F9F;
+    --ls-emerald: #1AA580;
+    --ls-emerald-dark: #137d61;
+    --ls-violet: #8B69DA;
+    --ls-violet-dark: #6947bd;
+    --ls-amber: #E7A335;
+    --ls-amber-dark: #a66d0d;
+    --ls-coral: #DC727D;
+    --ls-coral-dark: #b43c4a;
+    --ls-teal: #0891B2;
+    --ls-teal-dark: #066d86;
+
+    --ls-ice: #E6EEFF;
+    --ls-mint: #DCF5EB;
+    --ls-lavender: #EDE8FF;
+    --ls-cream: #FFF1D6;
+    --ls-rose: #FDE8EC;
+    --ls-teal-tint: #E0F5FA;
+
+    --ls-canvas: #F1F5FA;
+    --ls-white: #FFFFFF;
+    --ls-slate: #172943;
+    --ls-muted: #5b6b82;
+    --ls-border: #E2E8F0;
+
+    --ls-header-h: 64px;
+    --ls-sidebar-w: 240px;
+    --ls-sidebar-collapsed-w: 64px;
+    --ls-radius: 10px;
+    --ls-shadow-sm: 0 1px 3px rgba(20, 37, 64, 0.05), 0 1px 2px rgba(20, 37, 64, 0.03);
+    --ls-shadow-md: 0 4px 12px rgba(20, 37, 64, 0.07);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--ls-canvas);
+    color: var(--ls-slate);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.5;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Typography Hierarchy */
+.ls-page-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--ls-slate);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+}
+
+.ls-page-subtitle {
+    font-size: 0.875rem;
+    color: var(--ls-muted);
+    margin-bottom: 0;
+}
+
+.ls-section-title {
+    font-size: 1.075rem;
+    font-weight: 700;
+    color: var(--ls-slate);
+    letter-spacing: -0.01em;
+}
+
+/* ============================================================================
+   App Shell: Header + Sidebar
+   ============================================================================ */
+.ls-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--ls-header-h);
+    background-color: var(--ls-white);
+    border-bottom: 1px solid var(--ls-border);
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.25rem;
+    box-shadow: var(--ls-shadow-sm);
+}
+
+.ls-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+}
+
+.ls-hamburger {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--ls-border);
+    background: var(--ls-white);
+    color: var(--ls-slate);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ls-hamburger:hover, .ls-hamburger:focus-visible {
+    background-color: var(--ls-ice);
+    border-color: var(--ls-royal);
+    color: var(--ls-royal);
+    outline: none;
+}
+
+.ls-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--ls-navy);
+    letter-spacing: -0.02em;
+}
+
+.ls-brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: var(--ls-navy);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.ls-brand-accent {
+    color: var(--ls-royal);
+}
+
+.ls-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ls-sys-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    background-color: var(--ls-mint);
+    color: var(--ls-emerald-dark);
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid rgba(26, 165, 128, 0.25);
+}
+
+/* Sidebar */
+.ls-sidebar {
+    position: fixed;
+    top: var(--ls-header-h);
+    left: 0;
+    bottom: 0;
+    width: var(--ls-sidebar-w);
+    background-color: var(--ls-navy);
+    color: #cbd5e1;
+    z-index: 1020;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1rem 0.75rem;
+    transition: width 0.2s ease, transform 0.2s ease;
+}
+
+.ls-sidebar-group {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #7c93b4;
+    padding: 0.85rem 0.75rem 0.35rem;
+    white-space: nowrap;
+}
+
+/* Scoped strictly to .ls-sidebar so Bootstrap .nav-tabs are never affected */
+.ls-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ls-sidebar .nav-link i {
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    width: 20px;
+    text-align: center;
+}
+
+.ls-sidebar .nav-link:hover {
+    background-color: var(--ls-navy-hover);
+    color: #ffffff;
+}
+
+.ls-sidebar .nav-link.active {
+    background-color: var(--ls-royal);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(53, 120, 238, 0.35);
+}
+
+.ls-sidebar .nav-link:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+/* Main Content Wrapper */
+.ls-main-wrapper {
+    margin-top: var(--ls-header-h);
+    margin-left: var(--ls-sidebar-w);
+    min-height: calc(100vh - var(--ls-header-h));
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.2s ease;
+}
+
+.ls-content {
+    padding: 1.5rem;
+    flex: 1 0 auto;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.ls-footer {
+    background-color: var(--ls-white);
+    border-top: 1px solid var(--ls-border);
+    padding: 0.875rem 1.5rem;
+    font-size: 0.8rem;
+    color: var(--ls-muted);
+}
+
+/* Desktop Collapsed Sidebar */
+@media (min-width: 992px) {
+    body.ls-sidebar-collapsed .ls-sidebar {
+        width: var(--ls-sidebar-collapsed-w);
+        padding: 1rem 0.5rem;
+    }
+    body.ls-sidebar-collapsed .ls-sidebar-group,
+    body.ls-sidebar-collapsed .ls-sidebar .ls-nav-label {
+        display: none;
+    }
+    body.ls-sidebar-collapsed .ls-sidebar .nav-link {
+        justify-content: center;
+        padding: 0.65rem;
+    }
+    body.ls-sidebar-collapsed .ls-main-wrapper {
+        margin-left: var(--ls-sidebar-collapsed-w);
+    }
+}
+
+/* Mobile Offcanvas Drawer */
+.ls-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 37, 64, 0.45);
+    z-index: 1015;
+}
+
+@media (max-width: 991.98px) {
+    .ls-sidebar {
+        transform: translateX(-100%);
+        width: var(--ls-sidebar-w);
+    }
+    body.ls-mobile-open .ls-sidebar {
+        transform: translateX(0);
+    }
+    body.ls-mobile-open .ls-backdrop {
+        display: block;
+    }
+    .ls-main-wrapper {
+        margin-left: 0;
+    }
+    .ls-content {
+        padding: 1rem;
+    }
+}
+
+/* ============================================================================
+   Cards, Financial Summary & KPI Components
+   ============================================================================ */
+.ls-card, .card-custom {
+    background: var(--ls-white);
+    border: 1px solid var(--ls-border);
+    border-radius: var(--ls-radius);
+    box-shadow: var(--ls-shadow-sm);
+}
+
+.ls-hero-summary {
+    background: linear-gradient(135deg, var(--ls-deep-blue) 0%, var(--ls-navy) 100%);
+    color: #ffffff;
+    border-radius: var(--ls-radius);
+    padding: 1.5rem;
+    box-shadow: var(--ls-shadow-md);
+    border: none;
+}
+
+.ls-hero-summary .ls-hero-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #bfdbfe;
+    font-weight: 600;
+}
+
+.ls-hero-summary .ls-hero-value {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+.ls-kpi-card {
+    background: var(--ls-white);
+    border: 1px solid var(--ls-border);
+    border-radius: var(--ls-radius);
+    padding: 1.15rem;
+    box-shadow: var(--ls-shadow-sm);
+    height: 100%;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ls-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ls-shadow-md);
+}
+
+.ls-kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.ls-kpi-icon.ice { background-color: var(--ls-ice); color: var(--ls-royal-dark); }
+.ls-kpi-icon.mint { background-color: var(--ls-mint); color: var(--ls-emerald-dark); }
+.ls-kpi-icon.lavender { background-color: var(--ls-lavender); color: var(--ls-violet-dark); }
+.ls-kpi-icon.cream { background-color: var(--ls-cream); color: var(--ls-amber-dark); }
+.ls-kpi-icon.rose { background-color: var(--ls-rose); color: var(--ls-coral-dark); }
+.ls-kpi-icon.teal { background-color: var(--ls-teal-tint); color: var(--ls-teal-dark); }
+
+.ls-kpi-label {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--ls-muted);
+}
+
+.ls-kpi-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--ls-slate);
+    line-height: 1.2;
+    margin-top: 0.2rem;
+}
+
+/* Customer Initials Avatar */
+.ls-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: var(--ls-ice);
+    color: var(--ls-deep-blue);
+    font-weight: 700;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+
+/* ============================================================================
+   Tables, Forms, Buttons & Status Badges
+   ============================================================================ */
+.table-custom {
+    margin-bottom: 0;
+}
+
+.table-custom thead th {
+    background-color: #f8fafc;
+    color: var(--ls-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    border-bottom: 1px solid var(--ls-border);
+    padding: 0.75rem 0.85rem;
+    white-space: nowrap;
+}
+
+.table-custom tbody td {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.875rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--ls-slate);
+}
+
+.table-custom tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.form-control, .form-select {
+    min-height: 40px;
+    border-color: var(--ls-border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--ls-royal);
+    box-shadow: 0 0 0 3px rgba(53, 120, 238, 0.15);
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.45rem 0.95rem;
+}
+
+.btn-sm {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+}
+
+.btn-primary {
+    background-color: var(--ls-royal);
+    border-color: var(--ls-royal);
+}
+
+.btn-primary:hover {
+    background-color: var(--ls-royal-dark);
+    border-color: var(--ls-royal-dark);
+}
+
+.btn-success {
+    background-color: var(--ls-emerald);
+    border-color: var(--ls-emerald);
+}
+
+.btn-success:hover {
+    background-color: var(--ls-emerald-dark);
+    border-color: var(--ls-emerald-dark);
+}
+
+/* Status Badges */
+.badge-status-DRAFT { background-color: #e2e8f0; color: #334155; }
+.badge-status-UNDER_REVIEW { background-color: var(--ls-cream); color: var(--ls-amber-dark); }
+.badge-status-CREDIT_APPROVAL { background-color: var(--ls-lavender); color: var(--ls-violet-dark); }
+.badge-status-DISBURSED { background-color: var(--ls-teal-tint); color: var(--ls-teal-dark); }
+.badge-status-CORE_BANKING_PUSH { background-color: var(--ls-ice); color: var(--ls-deep-blue); }
+.badge-status-EXIT { background-color: var(--ls-mint); color: var(--ls-emerald-dark); }
+.badge-status-REJECTED { background-color: var(--ls-rose); color: var(--ls-coral-dark); }
+
+/* Product Differentiation Badges */
+.ls-product-PERSONAL { background-color: var(--ls-ice); color: var(--ls-deep-blue); }
+.ls-product-EDUCATION { background-color: var(--ls-lavender); color: var(--ls-violet-dark); }
+
+/* ============================================================================
+   Report Tabs (Properly Scoped & High Contrast)
+   ============================================================================ */
+.ls-report-tabs {
+    border-bottom: 2px solid var(--ls-border);
+    gap: 0.25rem;
+}
+
+.ls-report-tabs .nav-link {
+    color: var(--ls-muted);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px 8px 0 0;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ls-report-tabs .nav-link:hover {
+    color: var(--ls-slate);
+    background-color: var(--ls-ice);
+}
+
+.ls-report-tabs .nav-link.active {
+    color: var(--ls-royal-dark);
+    background-color: var(--ls-white);
+    border-color: var(--ls-border) var(--ls-border) var(--ls-white);
+    border-bottom: 2px solid var(--ls-royal);
+}
+
+/* ============================================================================
+   Visual Workflow Tracker & FOIR Bar
+   ============================================================================ */
+.ls-workflow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.5rem 0;
+}
+
+.ls-wf-step {
+    flex: 1 1 0;
+    min-width: 105px;
+    text-align: center;
+    position: relative;
+}
+
+.ls-wf-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: calc(50% + 18px);
+    width: calc(100% - 36px);
+    height: 2px;
+    background-color: var(--ls-border);
+    z-index: 0;
+}
+
+.ls-wf-step.completed:not(:last-child)::after {
+    background-color: var(--ls-emerald);
+}
+
+.ls-wf-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    margin: 0 auto 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    background-color: #e2e8f0;
+    color: var(--ls-muted);
+    position: relative;
+    z-index: 1;
+    border: 2px solid var(--ls-white);
+}
+
+.ls-wf-step.completed .ls-wf-dot {
+    background-color: var(--ls-emerald);
+    color: #ffffff;
+}
+
+.ls-wf-step.current .ls-wf-dot {
+    background-color: var(--ls-royal);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--ls-ice);
+}
+
+.ls-wf-step.rejected .ls-wf-dot {
+    background-color: var(--ls-coral-dark);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px var(--ls-rose);
+}
+
+.ls-wf-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ls-muted);
+    letter-spacing: 0.02em;
+}
+
+.ls-wf-step.completed .ls-wf-label,
+.ls-wf-step.current .ls-wf-label {
+    color: var(--ls-slate);
+}
+
+/* Timeline */
+.timeline {
+    position: relative;
+    padding-left: 22px;
+    list-style: none;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ls-border);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.25rem;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -19px;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ls-royal);
+    border: 2px solid var(--ls-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

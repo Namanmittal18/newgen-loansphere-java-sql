@@ -17,7 +17,7 @@
                 <!-- Main Form Column -->
                 <div class="col-lg-7">
                     <div class="card card-custom p-4">
-                        <form th:action="@{/applications/draft}" th:object="${application}" method="post" id="loanForm">
+                        <form th:action="@{/applications/draft}" th:object="${app}" method="post" id="loanForm">
 
                             <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
                                 <i class="bi bi-person-check me-1"></i> Applicant & Channel
@@ -30,7 +30,7 @@
                                     <option th:each="c : ${customers}"
                                             th:value="${c.customerId}"
                                             th:text="${c.fullName + ' (' + c.customerCode + ' - ' + c.mobileNumber + ')'}"
-                                            th:selected="${c.customerId == application.customerId}">
+                                            th:selected="${c.customerId == app.customerId}">
                                         Customer
                                     </option>
                                 </select>

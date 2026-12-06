@@ -40,10 +40,7 @@ public class CreditApprovalController {
 
     @GetMapping("/{id}")
     public String viewCreditDetails(@PathVariable("id") Long id, Model model) {
-        LoanApplication app = loanApplicationService.getApplicationById(id);
-        model.addAttribute("application", app);
-        model.addAttribute("historyList", loanApplicationService.getApplicationHistory(id));
-        return "credit/view";
+        return "redirect:/applications/" + id;
     }
 
     @GetMapping("/{id}/pdf")
