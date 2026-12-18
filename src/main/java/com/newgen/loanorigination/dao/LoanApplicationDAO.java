@@ -5,7 +5,6 @@ import com.newgen.loanorigination.model.enums.ApplicationStatus;
 import com.newgen.loanorigination.model.enums.ProductType;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 

@@ -2,7 +2,6 @@ package com.newgen.loanorigination.controller;
 
 import com.newgen.loanorigination.dto.ApplicationSubmissionResponse;
 import com.newgen.loanorigination.model.ApplicationHistory;
-import com.newgen.loanorigination.model.Customer;
 import com.newgen.loanorigination.model.LoanApplication;
 import com.newgen.loanorigination.model.enums.ApplicationStatus;
 import com.newgen.loanorigination.model.enums.ProductType;

@@ -4,7 +4,6 @@ import com.newgen.loanorigination.dao.DisbursementDAO;
 import com.newgen.loanorigination.dao.LoanApplicationDAO;
 import com.newgen.loanorigination.model.LoanApplication;
 import com.newgen.loanorigination.model.enums.ApplicationStatus;
-import com.newgen.loanorigination.model.enums.ProductType;
 import com.newgen.loanorigination.service.CustomerService;
 import com.newgen.loanorigination.service.LoanApplicationService;
 import com.newgen.loanorigination.service.ReportService;
@@ -13,9 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Controller
 public class DashboardController {

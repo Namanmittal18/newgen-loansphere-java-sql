@@ -2,9 +2,6 @@ package com.newgen.loanorigination.utility;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 
 public final class CurrencyFormatter {
 
