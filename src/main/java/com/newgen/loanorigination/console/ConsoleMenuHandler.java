@@ -59,7 +59,7 @@ public class ConsoleMenuHandler {
         boolean exit = false;
         while (!exit) {
             printMainMenu();
-            System.out.print("Enter your choice (1-13): ");
+            System.out.print("Enter your choice (1-14): ");
             String input = scanner.nextLine().trim();
 
             switch (input) {
@@ -79,7 +79,8 @@ public class ConsoleMenuHandler {
                     System.out.println("\nThank you for using LoanSphere. Exiting...");
                     exit = true;
                 }
-                default -> System.out.println("\n[!] Invalid selection. Please enter a number between 1 and 13.");
+                case "14" -> handleEditDraftApplication(scanner);
+                default -> System.out.println("\n[!] Invalid selection. Please enter a number between 1 and 14.");
             }
         }
     }
@@ -102,7 +103,42 @@ public class ConsoleMenuHandler {
         System.out.println("11. View System Alerts");
         System.out.println("12. View Application Audit History");
         System.out.println("13. Exit");
+        System.out.println("14. Edit DRAFT Application");
         System.out.println("-------------------------------------------------------------------------------");
+    }
+
+    private void handleEditDraftApplication(Scanner scanner) {
+        System.out.println("\n--- [14] Edit DRAFT Loan Application ---");
+        try {
+            System.out.print("Enter Application ID: ");
+            Long appId = Long.parseLong(scanner.nextLine().trim());
+            LoanApplication existing = loanApplicationService.getApplicationById(appId);
+            if (existing.getStatus() != ApplicationStatus.DRAFT) {
+                System.out.println("[X] Only DRAFT applications can be edited. Current status: " + existing.getStatus());
+                return;
+            }
+            System.out.println("Editing " + existing.getApplicationNumber() + " (Product: " + existing.getProductType()
+                    + ", Amount: " + CurrencyFormatter.formatInr(existing.getRequestedAmount()) + ")");
+            System.out.print("New Requested Amount (blank to keep " + existing.getRequestedAmount() + "): ");
+            String amt = scanner.nextLine().trim();
+            if (!amt.isEmpty()) existing.setRequestedAmount(new BigDecimal(amt));
+            System.out.print("New Tenure Months (blank to keep " + existing.getTenureMonths() + "): ");
+            String ten = scanner.nextLine().trim();
+            if (!ten.isEmpty()) existing.setTenureMonths(Integer.parseInt(ten));
+            System.out.print("New Monthly Net Income (blank to keep " + existing.getMonthlyNetIncome() + "): ");
+            String inc = scanner.nextLine().trim();
+            if (!inc.isEmpty()) existing.setMonthlyNetIncome(new BigDecimal(inc));
+            System.out.print("New Existing Obligations (blank to keep " + existing.getExistingMonthlyObligations() + "): ");
+            String obl = scanner.nextLine().trim();
+            if (!obl.isEmpty()) existing.setExistingMonthlyObligations(new BigDecimal(obl));
+
+            LoanApplication updated = loanApplicationService.updateDraft(existing);
+            System.out.println("[OK] DRAFT updated. Recalculated EMI: "
+                    + CurrencyFormatter.formatInr(updated.getProposedEmi())
+                    + ", FOIR: " + updated.getFoirPercentage() + "%");
+        } catch (Exception e) {
+            System.out.println("[X] Error editing DRAFT application: " + e.getMessage());
+        }
     }
 
     // 1. Customer Management
@@ -424,14 +460,15 @@ public class ConsoleMenuHandler {
                 System.out.print("Filter Status (e.g. UNDER_REVIEW / ALL): ");
                 String s = scanner.nextLine().trim();
                 List<ApplicationRegisterReportDTO> list = reportService.getApplicationRegister(p, s);
-                System.out.printf("\n%-20s | %-18s | %-10s | %-14s | %-12s | %-15s\n",
-                        "App Number", "Customer Name", "Product", "Requested Amt", "Proposed EMI", "Status");
-                System.out.println("-".repeat(95));
+                System.out.printf("\n%-20s | %-18s | %-10s | %-14s | %-12s | %-15s | %-19s\n",
+                        "App Number", "Customer Name", "Product", "Requested Amt", "Proposed EMI", "Status", "Submitted At");
+                System.out.println("-".repeat(118));
                 for (ApplicationRegisterReportDTO row : list) {
-                    System.out.printf("%-20s | %-18s | %-10s | %-14s | %-12s | %-15s\n",
+                    String subStr = row.getSubmittedAt() != null ? row.getSubmittedAt().toString() : "-";
+                    System.out.printf("%-20s | %-18s | %-10s | %-14s | %-12s | %-15s | %-19s\n",
                             row.getApplicationNumber(), row.getCustomerName(), row.getProductType(),
                             CurrencyFormatter.formatInr(row.getRequestedAmount()),
-                            CurrencyFormatter.formatInr(row.getProposedEmi()), row.getStatus());
+                            CurrencyFormatter.formatInr(row.getProposedEmi()), row.getStatus(), subStr);
                 }
             }
             case "2" -> {
@@ -458,7 +495,17 @@ public class ConsoleMenuHandler {
             case "3" -> {
                 System.out.print("Select Breakdown (DAILY / MONTHLY / QUARTERLY): ");
                 String periodType = scanner.nextLine().trim();
-                List<DisbursementSummaryDTO> list = reportService.getDisbursementSummary(null, null, periodType);
+                System.out.print("Start Date (yyyy-MM-dd, or press Enter for default): ");
+                String startStr = scanner.nextLine().trim();
+                System.out.print("End Date (yyyy-MM-dd, or press Enter for default): ");
+                String endStr = scanner.nextLine().trim();
+                LocalDate startDate = startStr.isEmpty() ? null : LocalDate.parse(startStr);
+                LocalDate endDate = endStr.isEmpty() ? null : LocalDate.parse(endStr);
+                if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+                    System.out.println("[X] Start date cannot be after end date.");
+                    break;
+                }
+                List<DisbursementSummaryDTO> list = reportService.getDisbursementSummary(startDate, endDate, periodType);
                 System.out.printf("\n%-12s | %-10s | %-24s | %-8s | %-16s\n",
                         "Period", "Branch", "Branch Name", "Count", "Total Disbursed");
                 System.out.println("-".repeat(78));

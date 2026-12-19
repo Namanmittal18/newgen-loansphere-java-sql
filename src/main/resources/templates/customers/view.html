@@ -95,9 +95,9 @@
                         <td>
                             <span class="badge bg-secondary" th:text="${app.productType}">PERSONAL</span>
                         </td>
-                        <td class="fw-bold" th:text="${'₹' + #numbers.formatDecimal(app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                        <td class="fw-bold" th:text="${@currencyFormatter.formatInr(app.requestedAmount)}">₹1,00,000.00</td>
                         <td th:text="${app.tenureMonths + ' Mos'}">12 Mos</td>
-                        <td th:text="${'₹' + #numbers.formatDecimal(app.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
+                        <td th:text="${@currencyFormatter.formatInr(app.proposedEmi)}">₹8,884.88</td>
                         <td>
                             <span th:class="'badge badge-status-' + ${app.status}" th:text="${app.status}">DRAFT</span>
                         </td>

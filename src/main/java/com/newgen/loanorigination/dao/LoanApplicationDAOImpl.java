@@ -244,7 +244,7 @@ public class LoanApplicationDAOImpl implements LoanApplicationDAO {
 
     @Override
     public List<LoanApplication> findDisbursedPendingPush() {
-        String sql = "SELECT * FROM LOAN_APPLICATION WHERE status = 'DISBURSED' ORDER BY created_at ASC";
+        String sql = "SELECT * FROM LOAN_APPLICATION WHERE status IN ('DISBURSED', 'CORE_BANKING_PUSH') ORDER BY created_at ASC";
         try {
             return jdbcTemplate.query(sql, LOAN_APPLICATION_ROW_MAPPER);
         } catch (DataAccessException e) {

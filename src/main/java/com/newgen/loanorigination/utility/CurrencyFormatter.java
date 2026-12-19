@@ -1,8 +1,11 @@
 package com.newgen.loanorigination.utility;
 
+import org.springframework.stereotype.Component;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+@Component("currencyFormatter")
 public final class CurrencyFormatter {
 
     private CurrencyFormatter() {

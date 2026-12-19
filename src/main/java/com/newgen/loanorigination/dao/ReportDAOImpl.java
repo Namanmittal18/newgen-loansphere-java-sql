@@ -6,6 +6,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -140,17 +141,19 @@ public class ReportDAOImpl implements ReportDAO {
     @Override
     public List<OverdueReviewReportDTO> getOverdueReviews(LocalDate businessDate) {
         LocalDate effectiveDate = (businessDate != null) ? businessDate : LocalDate.now();
+        Date sqlBusinessDate = Date.valueOf(effectiveDate);
 
-        // Retrieve current UNDER_REVIEW applications
         String sql = "SELECT la.application_id, la.application_number, c.full_name AS customer_name, " +
-                "c.mobile_number, la.product_type, la.requested_amount, la.submitted_at " +
+                "c.mobile_number, la.product_type, la.requested_amount, la.submitted_at, " +
+                "DATEDIFF(?, DATE(la.submitted_at)) AS days_waiting " +
                 "FROM LOAN_APPLICATION la " +
                 "JOIN CUSTOMER c ON la.customer_id = c.customer_id " +
                 "WHERE la.status = 'UNDER_REVIEW' " +
-                "ORDER BY la.submitted_at ASC";
+                "AND DATEDIFF(?, DATE(la.submitted_at)) > 2 " +
+                "ORDER BY days_waiting DESC, la.submitted_at ASC";
 
         try {
-            List<OverdueReviewReportDTO> allUnderReview = jdbcTemplate.query(sql, (rs, rowNum) -> {
+            return jdbcTemplate.query(sql, (rs, rowNum) -> {
                 OverdueReviewReportDTO dto = new OverdueReviewReportDTO();
                 dto.setApplicationId(rs.getLong("application_id"));
                 dto.setApplicationNumber(rs.getString("application_number"));
@@ -160,21 +163,9 @@ public class ReportDAOImpl implements ReportDAO {
                 dto.setRequestedAmount(rs.getBigDecimal("requested_amount"));
                 Timestamp sub = rs.getTimestamp("submitted_at");
                 dto.setSubmittedAt(sub != null ? sub.toLocalDateTime() : null);
+                dto.setDaysWaiting(rs.getInt("days_waiting"));
                 return dto;
-            });
-
-            // Filter for calendar days difference > 2
-            List<OverdueReviewReportDTO> overdueList = new ArrayList<>();
-            for (OverdueReviewReportDTO item : allUnderReview) {
-                if (item.getSubmittedAt() != null) {
-                    long days = java.time.temporal.ChronoUnit.DAYS.between(item.getSubmittedAt().toLocalDate(), effectiveDate);
-                    if (days > 2) {
-                        item.setDaysWaiting((int) days);
-                        overdueList.add(item);
-                    }
-                }
-            }
-            return overdueList;
+            }, sqlBusinessDate, sqlBusinessDate);
         } catch (DataAccessException e) {
             throw new DatabaseOperationException("Failed to generate Overdue Reviews Report: " + e.getMessage(), e);
         }

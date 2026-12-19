@@ -1,5 +1,8 @@
 package com.newgen.loanorigination.controller;
 
+import com.newgen.loanorigination.dao.ApplicationHistoryDAO;
+import com.newgen.loanorigination.exception.InvalidApplicationStateException;
+import com.newgen.loanorigination.model.ApplicationHistory;
 import com.newgen.loanorigination.model.LoanApplication;
 import com.newgen.loanorigination.model.enums.ApplicationStatus;
 import com.newgen.loanorigination.service.LoanApplicationService;
@@ -22,13 +25,23 @@ public class CreditApprovalController {
     private final ReviewerService reviewerService;
     private final LoanApplicationService loanApplicationService;
     private final PdfGenerationService pdfGenerationService;
+    private final ApplicationHistoryDAO applicationHistoryDAO;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CreditApprovalController(ReviewerService reviewerService,
+                                    LoanApplicationService loanApplicationService,
+                                    PdfGenerationService pdfGenerationService,
+                                    ApplicationHistoryDAO applicationHistoryDAO) {
+        this.reviewerService = reviewerService;
+        this.loanApplicationService = loanApplicationService;
+        this.pdfGenerationService = pdfGenerationService;
+        this.applicationHistoryDAO = applicationHistoryDAO;
+    }
 
     public CreditApprovalController(ReviewerService reviewerService,
                                     LoanApplicationService loanApplicationService,
                                     PdfGenerationService pdfGenerationService) {
-        this.reviewerService = reviewerService;
-        this.loanApplicationService = loanApplicationService;
-        this.pdfGenerationService = pdfGenerationService;
+        this(reviewerService, loanApplicationService, pdfGenerationService, null);
     }
 
     @GetMapping
@@ -48,6 +61,35 @@ public class CreditApprovalController {
         LoanApplication app = loanApplicationService.getApplicationById(id);
         byte[] pdfBytes = pdfGenerationService.generateApplicationFormPdf(app, app.getCustomer());
 
+        String filename = String.format("ApplicationForm_%s.pdf", app.getApplicationNumber());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+    }
+
+    @PostMapping("/{id}/approve")
+    public ResponseEntity<byte[]> submitCreditApproval(@PathVariable("id") Long id) {
+        LoanApplication app = loanApplicationService.getApplicationById(id);
+        if (app.getStatus() != ApplicationStatus.CREDIT_APPROVAL) {
+            throw new InvalidApplicationStateException(
+                    "Credit approval can only be submitted for applications in CREDIT_APPROVAL status.");
+        }
+        boolean alreadyRecorded = loanApplicationService.getApplicationHistory(id).stream()
+                .anyMatch(h -> "CREDIT_APPROVAL_SUBMITTED".equals(h.getAction()));
+        if (!alreadyRecorded) {
+            applicationHistoryDAO.save(new ApplicationHistory(
+                    null,
+                    id,
+                    "CREDIT_APPROVAL_SUBMITTED",
+                    ApplicationStatus.CREDIT_APPROVAL.name(),
+                    ApplicationStatus.CREDIT_APPROVAL.name(),
+                    "CREDIT_AUTHORITY",
+                    java.time.LocalDateTime.now(),
+                    "Credit approval submitted and Application Form PDF generated."
+            ));
+        }
+        byte[] pdfBytes = pdfGenerationService.generateApplicationFormPdf(app, app.getCustomer());
         String filename = String.format("ApplicationForm_%s.pdf", app.getApplicationNumber());
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")

@@ -45,12 +45,17 @@
                             <span th:class="'badge ls-product-' + ${app.productType}" th:text="${app.productType}">PERSONAL</span>
                         </td>
                         <td class="text-end fw-bold text-success"
-                            th:text="${'₹' + #numbers.formatDecimal(app.approvedAmount != null ? app.approvedAmount : app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                            th:text="${@currencyFormatter.formatInr(app.approvedAmount != null ? app.approvedAmount : app.requestedAmount)}">₹1,00,000.00</td>
                         <td th:text="${app.tenureMonths + ' Mos'}">12 Mos</td>
-                        <td class="text-end" th:text="${'₹' + #numbers.formatDecimal(app.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
+                        <td class="text-end" th:text="${@currencyFormatter.formatInr(app.proposedEmi)}">₹8,884.88</td>
                         <td th:text="${app.reviewerCode}">REV-101</td>
                         <td th:text="${app.approvedAt != null ? #temporals.format(app.approvedAt, 'dd-MMM-yyyy HH:mm') : '-'}">Timestamp</td>
                         <td class="text-end text-nowrap">
+                            <form th:action="@{'/credit/' + ${app.applicationId} + '/approve'}" method="post" class="d-inline me-1">
+                                <button type="submit" class="btn btn-sm btn-primary" title="Submit Credit Approval & Generate PDF">
+                                    <i class="bi bi-check2-circle"></i> Approve &amp; PDF
+                                </button>
+                            </form>
                             <a th:href="@{'/credit/' + ${app.applicationId} + '/pdf'}" class="btn btn-sm btn-outline-danger me-1" title="Download Application Form PDF">
                                 <i class="bi bi-file-earmark-pdf"></i> PDF Form
                             </a>

@@ -13,7 +13,7 @@
             <div class="ls-kpi-icon mint"><i class="bi bi-cash-coin"></i></div>
             <div>
                 <div class="ls-kpi-label">Total Disbursed</div>
-                <div class="fs-5 fw-bold text-success" th:text="${'₹' + #numbers.formatDecimal(totalDisbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                <div class="fs-5 fw-bold text-success" th:text="${@currencyFormatter.formatInr(totalDisbursedAmount)}">₹0.00</div>
             </div>
         </div>
     </div>
@@ -36,7 +36,7 @@
                 <div class="col-md-3">
                     <small class="text-muted d-block">Disbursed Amount</small>
                     <strong class="fs-5 text-success"
-                            th:text="${'₹' + #numbers.formatDecimal(disbursementResponse.disbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</strong>
+                            th:text="${@currencyFormatter.formatInr(disbursementResponse.disbursedAmount)}">₹1,00,000.00</strong>
                 </div>
                 <div class="col-md-3">
                     <small class="text-muted d-block">Disbursement Reference ID</small>
@@ -87,7 +87,7 @@
                             <span th:class="'badge ls-product-' + ${app.productType}" th:text="${app.productType}">PERSONAL</span>
                         </td>
                         <td class="text-end fw-bold text-success"
-                            th:text="${'₹' + #numbers.formatDecimal(app.approvedAmount != null ? app.approvedAmount : app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                            th:text="${@currencyFormatter.formatInr(app.approvedAmount != null ? app.approvedAmount : app.requestedAmount)}">₹1,00,000.00</td>
                         <td th:text="${app.tenureMonths + ' Mos'}">12 Mos</td>
                         <td th:text="${app.reviewerCode}">REV-101</td>
                         <td th:text="${app.approvedAt != null ? #temporals.format(app.approvedAt, 'dd-MMM-yyyy HH:mm') : '-'}">Timestamp</td>
@@ -133,7 +133,7 @@
                             <a th:href="@{'/applications/' + ${d.applicationId}}" th:text="'Application #' + ${d.applicationId}" class="text-decoration-none">App</a>
                         </td>
                         <td class="text-end fw-bold text-success"
-                            th:text="${'₹' + #numbers.formatDecimal(d.amount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                            th:text="${@currencyFormatter.formatInr(d.amount)}">₹1,00,000.00</td>
                         <td th:text="${d.disbursedAt != null ? #temporals.format(d.disbursedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Timestamp</td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(disbursements)}">

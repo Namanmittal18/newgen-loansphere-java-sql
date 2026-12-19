@@ -101,8 +101,8 @@
                         <td class="fw-bold" th:text="${r.applicationNumber}">APP-000</td>
                         <td th:text="${r.customerName}">Name</td>
                         <td><span class="badge bg-secondary" th:text="${r.productType}">PERSONAL</span></td>
-                        <td class="fw-bold" th:text="${'₹' + #numbers.formatDecimal(r.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
-                        <td th:text="${'₹' + #numbers.formatDecimal(r.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
+                        <td class="fw-bold" th:text="${@currencyFormatter.formatInr(r.requestedAmount)}">₹1,00,000.00</td>
+                        <td th:text="${@currencyFormatter.formatInr(r.proposedEmi)}">₹8,884.88</td>
                         <td><span th:class="'badge badge-status-' + ${r.status}" th:text="${r.status}">DRAFT</span></td>
                         <td th:text="${r.submittedAt != null ? #temporals.format(r.submittedAt, 'dd-MMM-yyyy HH:mm') : '-'}">Date</td>
                     </tr>
@@ -134,7 +134,7 @@
                                 <td class="fw-bold" th:text="${p.productType}">PERSONAL</td>
                                 <td><span th:class="'badge badge-status-' + ${p.status}" th:text="${p.status}">STATUS</span></td>
                                 <td th:text="${p.applicationCount}">0</td>
-                                <td class="fw-bold text-primary" th:text="${'₹' + #numbers.formatDecimal(p.totalRequestedAmount, 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+                                <td class="fw-bold text-primary" th:text="${@currencyFormatter.formatInr(p.totalRequestedAmount)}">₹0.00</td>
                             </tr>
                         </tbody>
                     </table>
@@ -162,7 +162,7 @@
                                 <td th:text="${b.branchName}">Name</td>
                                 <td><span class="badge bg-secondary" th:text="${b.productType}">PERSONAL</span></td>
                                 <td th:text="${b.applicationCount}">0</td>
-                                <td class="fw-bold text-primary" th:text="${'₹' + #numbers.formatDecimal(b.totalRequestedAmount, 1, 'COMMA', 2, 'POINT')}">₹0.00</td>
+                                <td class="fw-bold text-primary" th:text="${@currencyFormatter.formatInr(b.totalRequestedAmount)}">₹0.00</td>
                             </tr>
                         </tbody>
                     </table>
@@ -173,17 +173,34 @@
 
     <!-- Tab 3: Disbursements Summary -->
     <div th:if="${activeTab == 'disbursement'}" class="card card-custom p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h5 class="fw-bold text-primary mb-0"><i class="bi bi-cash-coin me-2"></i>Report 3: Daily / Monthly / Quarterly Disbursements</h5>
             <div class="btn-group btn-group-sm">
-                <a th:href="@{/reports?tab=disbursement&periodType=DAILY}"
+                <a th:href="@{/reports(tab='disbursement',periodType='DAILY',startDate=${filterStartDate},endDate=${filterEndDate})}"
                    th:class="'btn ' + (${selectedPeriodType == 'DAILY' or selectedPeriodType == null} ? 'btn-primary' : 'btn-outline-primary')">Daily</a>
-                <a th:href="@{/reports?tab=disbursement&periodType=MONTHLY}"
+                <a th:href="@{/reports(tab='disbursement',periodType='MONTHLY',startDate=${filterStartDate},endDate=${filterEndDate})}"
                    th:class="'btn ' + (${selectedPeriodType == 'MONTHLY'} ? 'btn-primary' : 'btn-outline-primary')">Monthly</a>
-                <a th:href="@{/reports?tab=disbursement&periodType=QUARTERLY}"
+                <a th:href="@{/reports(tab='disbursement',periodType='QUARTERLY',startDate=${filterStartDate},endDate=${filterEndDate})}"
                    th:class="'btn ' + (${selectedPeriodType == 'QUARTERLY'} ? 'btn-primary' : 'btn-outline-primary')">Quarterly</a>
             </div>
         </div>
+
+        <form th:action="@{/reports}" method="get" class="row g-2 mb-4 bg-light p-3 rounded align-items-end">
+            <input type="hidden" name="tab" value="disbursement">
+            <input type="hidden" name="periodType" th:value="${selectedPeriodType != null ? selectedPeriodType : 'DAILY'}">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Start Date</label>
+                <input type="date" name="startDate" class="form-control form-control-sm" th:value="${filterStartDate}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">End Date</label>
+                <input type="date" name="endDate" class="form-control form-control-sm" th:value="${filterEndDate}">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Apply Date Range</button>
+                <a th:href="@{/reports(tab='disbursement',periodType=${selectedPeriodType != null ? selectedPeriodType : 'DAILY'})}" class="btn btn-sm btn-outline-secondary">Reset</a>
+            </div>
+        </form>
 
         <div class="table-responsive">
             <table class="table table-custom table-hover align-middle mb-0">
@@ -203,7 +220,7 @@
                         <td th:text="${d.branchName}">Name</td>
                         <td th:text="${d.disbursementCount}">1</td>
                         <td class="fw-bold text-success fs-6"
-                            th:text="${'₹' + #numbers.formatDecimal(d.totalDisbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                            th:text="${@currencyFormatter.formatInr(d.totalDisbursedAmount)}">₹1,00,000.00</td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(disbursementSummary)}">
                         <td colspan="5" class="text-center py-4 text-muted">No disbursements recorded for this period.</td>
@@ -243,7 +260,7 @@
                         <td th:text="${o.customerName}">Name</td>
                         <td th:text="${o.mobileNumber}">Mobile</td>
                         <td><span class="badge bg-secondary" th:text="${o.productType}">PERSONAL</span></td>
-                        <td class="fw-bold" th:text="${'₹' + #numbers.formatDecimal(o.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                        <td class="fw-bold" th:text="${@currencyFormatter.formatInr(o.requestedAmount)}">₹1,00,000.00</td>
                         <td th:text="${o.submittedAt != null ? #temporals.format(o.submittedAt, 'dd-MMM-yyyy HH:mm') : '-'}">Date</td>
                         <td>
                             <span class="badge bg-danger fs-6" th:text="${o.daysWaiting + ' Days'}">3 Days</span>
@@ -335,7 +352,7 @@
                             <span class="badge bg-primary fs-6" th:text="${rep.totalApplications} + ' Apps'">2 Apps</span>
                         </td>
                         <td class="fw-bold text-success fs-6"
-                            th:text="${'₹' + #numbers.formatDecimal(rep.totalRequestedAmount, 1, 'COMMA', 2, 'POINT')}">₹8,00,000.00</td>
+                            th:text="${@currencyFormatter.formatInr(rep.totalRequestedAmount)}">₹8,00,000.00</td>
                         <td th:text="${rep.firstApplicationDate != null ? #temporals.format(rep.firstApplicationDate, 'dd-MMM-yyyy') : '-'}">Date</td>
                         <td th:text="${rep.latestApplicationDate != null ? #temporals.format(rep.latestApplicationDate, 'dd-MMM-yyyy') : '-'}">Date</td>
                     </tr>

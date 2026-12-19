@@ -139,6 +139,17 @@ public class LoanApplicationService {
             throw new InvalidApplicationStateException("Only applications in DRAFT status can be modified.");
         }
 
+        if (updated.getProductType() == null) {
+            throw new ValidationException("Product type is required.");
+        }
+
+        if (updated.getProductType() != existing.getProductType()
+                && loanApplicationDAO.hasActiveApplication(existing.getCustomerId(), updated.getProductType())) {
+            throw new DuplicateApplicationException(String.format(
+                    "Customer already has an active %s application in DRAFT, UNDER_REVIEW, or CREDIT_APPROVAL.",
+                    updated.getProductType()));
+        }
+
         existing.setProductType(updated.getProductType());
         existing.setBranchCode(updated.getBranchCode());
         existing.setBranchName(updated.getBranchName());

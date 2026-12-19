@@ -19,6 +19,10 @@
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2">
+            <a th:if="${app.status == T(com.newgen.loanorigination.model.enums.ApplicationStatus).DRAFT}"
+               th:href="@{'/applications/' + ${app.applicationId} + '/edit'}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil-square me-1"></i> Edit Draft
+            </a>
             <form th:if="${app.status == T(com.newgen.loanorigination.model.enums.ApplicationStatus).DRAFT}"
                   th:action="@{'/applications/' + ${app.applicationId} + '/submit'}" method="post">
                 <button type="submit" class="btn btn-success">
@@ -89,21 +93,21 @@
             <div class="ls-kpi-card">
                 <div class="ls-kpi-label">Requested</div>
                 <div class="fs-5 fw-bold text-primary mt-1"
-                     th:text="${'₹' + #numbers.formatDecimal(app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</div>
+                     th:text="${@currencyFormatter.formatInr(app.requestedAmount)}">₹1,00,000.00</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
             <div class="ls-kpi-card">
                 <div class="ls-kpi-label">Sanctioned</div>
                 <div class="fs-5 fw-bold text-success mt-1"
-                     th:text="${app.approvedAmount != null ? '₹' + #numbers.formatDecimal(app.approvedAmount, 1, 'COMMA', 2, 'POINT') : '-'}">-</div>
+                     th:text="${app.approvedAmount != null ? @currencyFormatter.formatInr(app.approvedAmount) : '-'}">-</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
             <div class="ls-kpi-card">
                 <div class="ls-kpi-label">Proposed EMI</div>
                 <div class="fs-5 fw-bold mt-1"
-                     th:text="${'₹' + #numbers.formatDecimal(app.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</div>
+                     th:text="${@currencyFormatter.formatInr(app.proposedEmi)}">₹8,884.88</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
@@ -185,7 +189,7 @@
                     <tr>
                         <th class="text-muted">Requested Amount:</th>
                         <td class="fw-bold text-primary"
-                            th:text="${'₹' + #numbers.formatDecimal(app.requestedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                            th:text="${@currencyFormatter.formatInr(app.requestedAmount)}">₹1,00,000.00</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Tenure:</th>
@@ -198,7 +202,7 @@
                     <tr>
                         <th class="text-muted">Approved Amount:</th>
                         <td class="fw-bold text-success"
-                            th:text="${app.approvedAmount != null ? '₹' + #numbers.formatDecimal(app.approvedAmount, 1, 'COMMA', 2, 'POINT') : '-'}">-</td>
+                            th:text="${app.approvedAmount != null ? @currencyFormatter.formatInr(app.approvedAmount) : '-'}">-</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Created Timestamp:</th>
@@ -215,16 +219,16 @@
                 <table class="table table-sm table-borderless mb-0">
                     <tr>
                         <th class="text-muted w-40">Net Income:</th>
-                        <td th:text="${'₹' + #numbers.formatDecimal(app.monthlyNetIncome, 1, 'COMMA', 2, 'POINT')}">₹30,000.00</td>
+                        <td th:text="${@currencyFormatter.formatInr(app.monthlyNetIncome)}">₹30,000.00</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Existing Obligations:</th>
-                        <td th:text="${'₹' + #numbers.formatDecimal(app.existingMonthlyObligations, 1, 'COMMA', 2, 'POINT')}">₹5,000.00</td>
+                        <td th:text="${@currencyFormatter.formatInr(app.existingMonthlyObligations)}">₹5,000.00</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Proposed EMI:</th>
                         <td class="fw-bold text-primary"
-                            th:text="${'₹' + #numbers.formatDecimal(app.proposedEmi, 1, 'COMMA', 2, 'POINT')}">₹8,884.88</td>
+                            th:text="${@currencyFormatter.formatInr(app.proposedEmi)}">₹8,884.88</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Calculated FOIR:</th>

@@ -27,6 +27,10 @@ public class ReportController {
                               @RequestParam(value = "productType", required = false) String productType,
                               @RequestParam(value = "status", required = false) String status,
                               @RequestParam(value = "periodType", defaultValue = "DAILY") String periodType,
+                              @RequestParam(value = "startDate", required = false)
+                              @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+                              @RequestParam(value = "endDate", required = false)
+                              @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
                               @RequestParam(value = "businessDate", required = false)
                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate businessDate,
                               Model model) {
@@ -44,8 +48,15 @@ public class ReportController {
         model.addAttribute("pipelineByBranch", reportService.getProductPipelineByBranch());
 
         // Report 3: Disbursement Summary
-        model.addAttribute("disbursementSummary", reportService.getDisbursementSummary(null, null, periodType));
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            model.addAttribute("errorMessage", "Start date cannot be after end date.");
+            model.addAttribute("disbursementSummary", List.of());
+        } else {
+            model.addAttribute("disbursementSummary", reportService.getDisbursementSummary(startDate, endDate, periodType));
+        }
         model.addAttribute("selectedPeriodType", periodType);
+        model.addAttribute("filterStartDate", startDate);
+        model.addAttribute("filterEndDate", endDate);
 
         // Report 4: Overdue Reviews
         List<OverdueReviewReportDTO> overdueReviews = (businessDate != null)

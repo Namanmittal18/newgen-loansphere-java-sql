@@ -204,8 +204,8 @@
                                 </td>
                                 <td class="fw-semibold" th:text="${c.customerName}">Name</td>
                                 <td th:text="${c.kycDetails}">AADHAAR</td>
-                                <td class="text-end fw-bold" th:text="${'₹' + #numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
-                                <td class="text-end fw-bold text-success" th:text="${'₹' + #numbers.formatDecimal(c.disbursedAmount, 1, 'COMMA', 2, 'POINT')}">₹1,00,000.00</td>
+                                <td class="text-end fw-bold" th:text="${@currencyFormatter.formatInr(c.approvedAmount)}">₹1,00,000.00</td>
+                                <td class="text-end fw-bold text-success" th:text="${@currencyFormatter.formatInr(c.disbursedAmount)}">₹1,00,000.00</td>
                                 <td th:text="${c.disbursedDate != null ? #temporals.format(c.disbursedDate, 'dd-MMM-yyyy HH:mm') : '-'}">Date</td>
                                 <td th:text="${c.pushedAt != null ? #temporals.format(c.pushedAt, 'dd-MMM-yyyy HH:mm:ss') : '-'}">Pushed</td>
                             </tr>

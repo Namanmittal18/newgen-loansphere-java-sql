@@ -121,8 +121,9 @@ class CoreBankingSchedulerTest {
         assertEquals(1, summary.getSuccessfulCount());
 
         verify(coreBankingDAO, times(1)).save(any());
+        verify(loanApplicationDAO, times(1)).updateStatus(1L, ApplicationStatus.CORE_BANKING_PUSH);
         verify(loanApplicationDAO, times(1)).updateStatus(1L, ApplicationStatus.EXIT);
-        verify(historyDAO, times(1)).save(any());
+        verify(historyDAO, times(2)).save(any());
     }
 
     @Test

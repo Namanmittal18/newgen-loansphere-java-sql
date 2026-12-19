@@ -115,6 +115,16 @@ public class LoanApplicationController {
         return "redirect:/applications/" + id;
     }
 
+    @GetMapping("/{id}/edit")
+    public String showEditDraftForm(@PathVariable("id") Long id, Model model) {
+        LoanApplication app = loanApplicationService.getApplicationById(id);
+        model.addAttribute("application", app);
+        model.addAttribute("app", app);
+        model.addAttribute("isEdit", true);
+        model.addAttribute("customers", customerService.getAllCustomers());
+        return "applications/create";
+    }
+
     @PostMapping("/{id}/edit")
     public String updateDraftApplication(@PathVariable("id") Long id,
                                          @ModelAttribute("application") LoanApplication application,

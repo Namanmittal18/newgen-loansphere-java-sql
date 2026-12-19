@@ -131,6 +131,22 @@ public class CoreBankingScheduler {
 
             LocalDateTime now = businessClock.getCurrentDateTime();
 
+            // 0. Transition DISBURSED -> CORE_BANKING_PUSH
+            if (app.getStatus() == ApplicationStatus.DISBURSED) {
+                loanApplicationDAO.updateStatus(app.getApplicationId(), ApplicationStatus.CORE_BANKING_PUSH);
+                app.setStatus(ApplicationStatus.CORE_BANKING_PUSH);
+                historyDAO.save(new ApplicationHistory(
+                        null,
+                        app.getApplicationId(),
+                        "CORE_BANKING_PUSH",
+                        ApplicationStatus.DISBURSED.name(),
+                        ApplicationStatus.CORE_BANKING_PUSH.name(),
+                        "SYSTEM_CORE_PUSH",
+                        now,
+                        "Initiated Core Banking data push."
+                ));
+            }
+
             // 1. Insert into NG_CORE_BANKING
             CoreBankingRecord record = new CoreBankingRecord();
             record.setCustomerId(customer.getCustomerId());

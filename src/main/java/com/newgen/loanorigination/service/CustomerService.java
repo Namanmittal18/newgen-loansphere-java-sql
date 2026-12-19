@@ -76,6 +76,9 @@ public class CustomerService {
         if (cleanQuery.matches("^[0-9]+$") && cleanQuery.length() == 10) {
             return customerDAO.findByMobileNumber(cleanQuery).map(List::of).orElse(List.of());
         }
+        if (cleanQuery.matches("^[0-9]+$")) {
+            return customerDAO.findById(Long.parseLong(cleanQuery)).map(List::of).orElse(List.of());
+        }
         if (cleanQuery.toUpperCase().startsWith("CUST-")) {
             return customerDAO.findByCustomerCode(cleanQuery).map(List::of).orElse(List.of());
         }

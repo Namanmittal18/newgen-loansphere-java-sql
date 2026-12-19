@@ -9,19 +9,26 @@ import com.newgen.loanorigination.model.enums.AlertType;
 import com.newgen.loanorigination.model.enums.ApplicationStatus;
 import com.newgen.loanorigination.model.enums.UtilityResult;
 import com.newgen.loanorigination.utility.CsvExportUtility;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class OverdueReviewScheduler {
@@ -42,6 +49,11 @@ public class OverdueReviewScheduler {
     @Value("${loansphere.scheduler.enabled:true}")
     private boolean schedulerEnabled;
 
+    @Value("${loansphere.scheduler.overdue.cron:0 0 0 * * ?}")
+    private String overdueCron;
+
+    private ScheduledExecutorService scheduledExecutorService;
+
     public OverdueReviewScheduler(LoanApplicationDAO loanApplicationDAO,
                                   CustomerDAO customerDAO,
                                   SystemAlertDAO systemAlertDAO,
@@ -54,10 +66,44 @@ public class OverdueReviewScheduler {
         this.businessClock = businessClock;
     }
 
+    @PostConstruct
+    public void startDailyScheduler() {
+        if (!schedulerEnabled) {
+            return;
+        }
+        scheduledExecutorService = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "overdue-review-scheduler");
+            t.setDaemon(true);
+            return t;
+        });
+        LocalDateTime now = LocalDateTime.now();
+        CronExpression cron = CronExpression.parse(overdueCron != null && !overdueCron.isBlank() ? overdueCron : "0 0 0 * * ?");
+        LocalDateTime nextRun = cron.next(now);
+        long initialDelaySeconds = nextRun != null ? Math.max(1L, Duration.between(now, nextRun).getSeconds()) : TimeUnit.DAYS.toSeconds(1);
+        scheduledExecutorService.scheduleAtFixedRate(
+                () -> {
+                    try {
+                        runUtilityNow(null);
+                    } catch (Exception e) {
+                        log.error("Scheduled overdue review execution failed: {}", e.getMessage(), e);
+                    }
+                },
+                initialDelaySeconds,
+                TimeUnit.DAYS.toSeconds(1),
+                TimeUnit.SECONDS
+        );
+    }
+
+    @PreDestroy
+    public void stopDailyScheduler() {
+        if (scheduledExecutorService != null) {
+            scheduledExecutorService.shutdownNow();
+        }
+    }
+
     /**
      * Automatic scheduled background task that monitors pending loan reviews and exports CSV report.
      */
-    @Scheduled(cron = "${loansphere.scheduler.overdue.cron:0 0 0 * * ?}")
     public void executeDailyScheduledTask() {
         if (!schedulerEnabled) {
             log.info("Overdue review scheduler is disabled by configuration.");
