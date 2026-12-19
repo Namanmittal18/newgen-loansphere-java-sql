@@ -4,32 +4,32 @@
 :root {
     --ls-navy: #142540;
     --ls-navy-hover: #1d3559;
-    --ls-royal: #3578EE;
-    --ls-royal-dark: #225cc4;
+    --ls-royal: #315784;
+    --ls-royal-dark: #26456b;
     --ls-deep-blue: #214F9F;
-    --ls-emerald: #1AA580;
-    --ls-emerald-dark: #137d61;
-    --ls-violet: #8B69DA;
-    --ls-violet-dark: #6947bd;
-    --ls-amber: #E7A335;
-    --ls-amber-dark: #a66d0d;
-    --ls-coral: #DC727D;
-    --ls-coral-dark: #b43c4a;
-    --ls-teal: #0891B2;
-    --ls-teal-dark: #066d86;
+    --ls-emerald: #287357;
+    --ls-emerald-dark: #1f5c45;
+    --ls-violet: #315784;
+    --ls-violet-dark: #26456b;
+    --ls-amber: #92702E;
+    --ls-amber-dark: #92702E;
+    --ls-coral: #A04B51;
+    --ls-coral-dark: #A04B51;
+    --ls-teal: #315784;
+    --ls-teal-dark: #26456b;
 
-    --ls-ice: #E6EEFF;
-    --ls-mint: #DCF5EB;
-    --ls-lavender: #EDE8FF;
-    --ls-cream: #FFF1D6;
-    --ls-rose: #FDE8EC;
-    --ls-teal-tint: #E0F5FA;
+    --ls-ice: #EDF2F8;
+    --ls-mint: #E5F1EB;
+    --ls-lavender: #EDF2F8;
+    --ls-cream: #F6EFDF;
+    --ls-rose: #F5E8E8;
+    --ls-teal-tint: #EDF2F8;
 
     --ls-canvas: #F1F5FA;
     --ls-white: #FFFFFF;
-    --ls-slate: #172943;
-    --ls-muted: #5b6b82;
-    --ls-border: #E2E8F0;
+    --ls-slate: #142540;
+    --ls-muted: #5B687A;
+    --ls-border: #E0E5EB;
 
     --ls-header-h: 64px;
     --ls-sidebar-w: 240px;
@@ -154,19 +154,6 @@ body {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-}
-
-.ls-sys-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.35rem 0.7rem;
-    border-radius: 6px;
-    background-color: var(--ls-mint);
-    color: var(--ls-emerald-dark);
-    font-size: 0.78rem;
-    font-weight: 600;
-    border: 1px solid rgba(26, 165, 128, 0.25);
 }
 
 /* Sidebar */
@@ -376,10 +363,9 @@ body {
 .ls-kpi-icon.teal { background-color: var(--ls-teal-tint); color: var(--ls-teal-dark); }
 
 .ls-kpi-label {
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.01em;
+    font-weight: 600;
     color: var(--ls-muted);
 }
 
