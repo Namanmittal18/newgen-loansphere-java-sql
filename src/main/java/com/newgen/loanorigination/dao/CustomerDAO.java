@@ -8,6 +8,7 @@ import java.util.Optional;
 public interface CustomerDAO {
     Customer save(Customer customer);
     void update(Customer customer);
+    void updateActiveStatus(Long customerId, boolean active);
     Optional<Customer> findById(Long customerId);
     Optional<Customer> findByCustomerCode(String customerCode);
     Optional<Customer> findByMobileNumber(String mobileNumber);

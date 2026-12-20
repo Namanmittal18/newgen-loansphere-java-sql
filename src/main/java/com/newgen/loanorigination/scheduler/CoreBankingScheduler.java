@@ -170,7 +170,7 @@ public class CoreBankingScheduler {
                     null,
                     app.getApplicationId(),
                     "CORE_PUSH",
-                    ApplicationStatus.DISBURSED.name(),
+                    ApplicationStatus.CORE_BANKING_PUSH.name(),
                     ApplicationStatus.EXIT.name(),
                     "CORE_DATA_PUSH_JOB",
                     now,

@@ -1,5 +1,6 @@
 package com.newgen.loanorigination.controller;
 
+import com.newgen.loanorigination.config.BusinessClock;
 import com.newgen.loanorigination.dao.ApplicationHistoryDAO;
 import com.newgen.loanorigination.exception.InvalidApplicationStateException;
 import com.newgen.loanorigination.model.ApplicationHistory;
@@ -26,22 +27,25 @@ public class CreditApprovalController {
     private final LoanApplicationService loanApplicationService;
     private final PdfGenerationService pdfGenerationService;
     private final ApplicationHistoryDAO applicationHistoryDAO;
+    private final BusinessClock businessClock;
 
     @org.springframework.beans.factory.annotation.Autowired
     public CreditApprovalController(ReviewerService reviewerService,
                                     LoanApplicationService loanApplicationService,
                                     PdfGenerationService pdfGenerationService,
-                                    ApplicationHistoryDAO applicationHistoryDAO) {
+                                    ApplicationHistoryDAO applicationHistoryDAO,
+                                    BusinessClock businessClock) {
         this.reviewerService = reviewerService;
         this.loanApplicationService = loanApplicationService;
         this.pdfGenerationService = pdfGenerationService;
         this.applicationHistoryDAO = applicationHistoryDAO;
+        this.businessClock = businessClock;
     }
 
     public CreditApprovalController(ReviewerService reviewerService,
                                     LoanApplicationService loanApplicationService,
                                     PdfGenerationService pdfGenerationService) {
-        this(reviewerService, loanApplicationService, pdfGenerationService, null);
+        this(reviewerService, loanApplicationService, pdfGenerationService, null, null);
     }
 
     @GetMapping
@@ -85,7 +89,7 @@ public class CreditApprovalController {
                     ApplicationStatus.CREDIT_APPROVAL.name(),
                     ApplicationStatus.CREDIT_APPROVAL.name(),
                     "CREDIT_AUTHORITY",
-                    java.time.LocalDateTime.now(),
+                    businessClock != null ? businessClock.getCurrentDateTime() : java.time.LocalDateTime.now(),
                     "Credit approval submitted and Application Form PDF generated."
             ));
         }

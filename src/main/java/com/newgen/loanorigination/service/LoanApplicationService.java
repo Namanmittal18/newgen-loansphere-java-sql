@@ -71,6 +71,10 @@ public class LoanApplicationService {
         Customer customer = customerDAO.findById(application.getCustomerId())
                 .orElseThrow(() -> new CustomerNotFoundException("Customer not found with ID: " + application.getCustomerId()));
 
+        if (!customer.isActive()) {
+            throw new ValidationException("Cannot create loan application for an inactive customer.");
+        }
+
         if (application.getProductType() == null) {
             throw new ValidationException("Product type is required.");
         }

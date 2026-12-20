@@ -42,6 +42,7 @@ public class CustomerDAOImpl implements CustomerDAO {
         c.setKycType(rs.getString("kyc_type"));
         c.setKycReference(rs.getString("kyc_reference"));
         c.setKycStatus(rs.getString("kyc_status"));
+        c.setActive(rs.getBoolean("is_active"));
         Timestamp cat = rs.getTimestamp("created_at");
         c.setCreatedAt(cat != null ? cat.toLocalDateTime() : null);
         Timestamp uat = rs.getTimestamp("updated_at");
@@ -103,6 +104,16 @@ public class CustomerDAOImpl implements CustomerDAO {
                     customer.getCustomerId());
         } catch (DataAccessException e) {
             throw new DatabaseOperationException("Failed to update customer record: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void updateActiveStatus(Long customerId, boolean active) {
+        String sql = "UPDATE CUSTOMER SET is_active = ? WHERE customer_id = ?";
+        try {
+            jdbcTemplate.update(sql, active, customerId);
+        } catch (DataAccessException e) {
+            throw new DatabaseOperationException("Failed to update customer active status: " + e.getMessage(), e);
         }
     }
 

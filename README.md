@@ -3,6 +3,62 @@
 
 ---
 
+## Quick Start (For Evaluators)
+
+### 1. Prerequisites
+- **Java 17+** (`java -version`)
+- **Apache Maven 3.8+** (`mvn -version`)
+- **MySQL 8.x+** (`mysql --version`)
+
+### 2. Database Initialization
+**macOS / Linux:**
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+**Windows (PowerShell):**
+```powershell
+cmd /c "mysql -u root -p < database\schema.sql"
+cmd /c "mysql -u root -p < database\seed.sql"
+```
+
+### 3. Environment Variables (Optional if using `root` with empty password)
+**macOS / Linux:**
+```bash
+export DB_USERNAME=root
+export DB_PASSWORD=your_mysql_password
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:DB_USERNAME="root"
+$env:DB_PASSWORD="your_mysql_password"
+```
+
+### 4. Run the Web Application
+```bash
+mvn spring-boot:run
+```
+Open **`http://localhost:8080`** in your browser.
+
+### 5. Run the Interactive Console Application
+```bash
+mvn compile exec:java -Dexec.mainClass="com.newgen.loanorigination.console.LoanOriginationConsoleApp"
+```
+
+### 6. Automated Testing
+- **Unit & H2 Transactional Tests (no MySQL required):**
+  ```bash
+  mvn test -Dtest='!MySqlIntegrationTest,!ColdRestartPersistenceTest'
+  ```
+- **Full Regression Suite (requires isolated `newgen_loan_origination_test` schema):**
+  ```bash
+  mvn clean test
+  ```
+
+---
+
 ## 1. Project Overview
 **LoanSphere** is an enterprise-grade educational Loan Origination System (LOS) built strictly to fulfill the requirements of the **Newgen Java & SQL Campus Pre-Onboarding Assignment**.
 

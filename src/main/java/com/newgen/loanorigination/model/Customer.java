@@ -17,6 +17,7 @@ public class Customer {
     private String kycType;
     private String kycReference;
     private String kycStatus;
+    private boolean active = true;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -146,6 +147,14 @@ public class Customer {
 
     public void setKycStatus(String kycStatus) {
         this.kycStatus = kycStatus;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public LocalDateTime getCreatedAt() {

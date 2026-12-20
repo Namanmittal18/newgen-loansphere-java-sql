@@ -17,13 +17,20 @@
     <!-- Search Card -->
     <div class="ls-card p-3 mb-4">
         <form th:action="@{/customers}" method="get" class="row g-2 align-items-center">
-            <div class="col-md-9">
+            <div class="col-md-7">
                 <div class="input-group">
                     <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
                     <input type="text" name="search" class="form-control" aria-label="Search customers"
                            placeholder="Search by Customer Name, 10-digit Mobile Number, or Customer Code (CUST-...)"
                            th:value="${searchTerm}">
                 </div>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select" aria-label="Filter by status">
+                    <option value="ALL">All Statuses</option>
+                    <option value="ACTIVE" th:selected="${selectedStatus == 'ACTIVE'}">Active</option>
+                    <option value="INACTIVE" th:selected="${selectedStatus == 'INACTIVE'}">Inactive</option>
+                </select>
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
@@ -67,15 +74,23 @@
                             <span class="badge bg-light text-dark border" th:text="${c.kycType + ': ' + c.kycReference}">AADHAAR</span>
                         </td>
                         <td>
-                            <span class="badge badge-status-EXIT" th:text="${c.kycStatus}">VERIFIED</span>
+                            <span th:if="${c.active}" class="badge badge-status-EXIT">ACTIVE</span>
+                            <span th:unless="${c.active}" class="badge badge-status-REJECTED">INACTIVE</span>
                         </td>
                         <td class="text-end text-nowrap">
                             <a th:href="@{'/customers/' + ${c.customerId}}" class="btn btn-sm btn-outline-primary me-1">
                                 <i class="bi bi-person-lines-fill"></i> View
                             </a>
-                            <a th:href="@{'/applications/new?customerId=' + ${c.customerId}}" class="btn btn-sm btn-outline-secondary">
+                            <a th:if="${c.active}" th:href="@{'/applications/new?customerId=' + ${c.customerId}}" class="btn btn-sm btn-outline-secondary me-1">
                                 <i class="bi bi-plus-circle"></i> Apply Loan
                             </a>
+                            <form th:if="${c.active}" th:action="@{'/customers/' + ${c.customerId} + '/deactivate'}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Deactivate this customer? Inactive customers cannot submit new loan applications.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                            </form>
+                            <form th:unless="${c.active}" th:action="@{'/customers/' + ${c.customerId} + '/reactivate'}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+                            </form>
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(customers)}">

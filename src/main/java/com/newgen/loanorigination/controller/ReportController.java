@@ -48,12 +48,20 @@ public class ReportController {
         model.addAttribute("pipelineByBranch", reportService.getProductPipelineByBranch());
 
         // Report 3: Disbursement Summary
+        List<DisbursementSummaryDTO> disbursementSummary;
         if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
             model.addAttribute("errorMessage", "Start date cannot be after end date.");
-            model.addAttribute("disbursementSummary", List.of());
+            disbursementSummary = List.of();
         } else {
-            model.addAttribute("disbursementSummary", reportService.getDisbursementSummary(startDate, endDate, periodType));
+            disbursementSummary = reportService.getDisbursementSummary(startDate, endDate, periodType);
         }
+        long disbursementTotalCount = disbursementSummary.stream().mapToLong(DisbursementSummaryDTO::getDisbursementCount).sum();
+        java.math.BigDecimal disbursementGrandTotal = disbursementSummary.stream()
+                .map(d -> d.getTotalDisbursedAmount() != null ? d.getTotalDisbursedAmount() : java.math.BigDecimal.ZERO)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        model.addAttribute("disbursementSummary", disbursementSummary);
+        model.addAttribute("disbursementTotalCount", disbursementTotalCount);
+        model.addAttribute("disbursementGrandTotal", disbursementGrandTotal);
         model.addAttribute("selectedPeriodType", periodType);
         model.addAttribute("filterStartDate", startDate);
         model.addAttribute("filterEndDate", endDate);

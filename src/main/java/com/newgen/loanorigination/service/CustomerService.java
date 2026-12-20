@@ -53,6 +53,18 @@ public class CustomerService {
         customerDAO.update(customer);
     }
 
+    @Transactional
+    public void deactivateCustomer(Long customerId) {
+        getCustomerById(customerId);
+        customerDAO.updateActiveStatus(customerId, false);
+    }
+
+    @Transactional
+    public void reactivateCustomer(Long customerId) {
+        getCustomerById(customerId);
+        customerDAO.updateActiveStatus(customerId, true);
+    }
+
     public Customer getCustomerById(Long customerId) {
         return customerDAO.findById(customerId)
                 .orElseThrow(() -> new CustomerNotFoundException("Customer not found with ID: " + customerId));

@@ -83,6 +83,15 @@
             </div>
         </form>
 
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            <span class="badge bg-light text-dark border px-3 py-2">
+                Consolidated Count: <strong th:text="${disbursementTotalCount}">0</strong>
+            </span>
+            <span class="badge bg-light text-success border px-3 py-2">
+                Consolidated Total: <strong th:text="${@currencyFormatter.formatInr(disbursementGrandTotal)}">₹0.00</strong>
+            </span>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-custom table-hover align-middle mb-0">
                 <thead>
@@ -119,7 +128,16 @@
         <div class="col-lg-6">
             <div class="card card-custom p-4 h-100">
                 <h5 class="fw-bold text-primary mb-3"><i class="bi bi-pie-chart-fill me-2"></i>2A. Pipeline by Product & Status</h5>
-                <div class="table-responsive">
+                <div class="d-flex flex-wrap gap-3 mb-3">
+            <span class="badge bg-light text-dark border px-3 py-2">
+                Consolidated Count: <strong th:text="${disbursementTotalCount}">0</strong>
+            </span>
+            <span class="badge bg-light text-success border px-3 py-2">
+                Consolidated Total: <strong th:text="${@currencyFormatter.formatInr(disbursementGrandTotal)}">₹0.00</strong>
+            </span>
+        </div>
+
+        <div class="table-responsive">
                     <table class="table table-custom table-hover align-middle mb-0">
                         <thead>
                             <tr>
@@ -145,7 +163,16 @@
         <div class="col-lg-6">
             <div class="card card-custom p-4 h-100">
                 <h5 class="fw-bold text-primary mb-3"><i class="bi bi-buildings-fill me-2"></i>2B. Pipeline by Branch & Product</h5>
-                <div class="table-responsive">
+                <div class="d-flex flex-wrap gap-3 mb-3">
+            <span class="badge bg-light text-dark border px-3 py-2">
+                Consolidated Count: <strong th:text="${disbursementTotalCount}">0</strong>
+            </span>
+            <span class="badge bg-light text-success border px-3 py-2">
+                Consolidated Total: <strong th:text="${@currencyFormatter.formatInr(disbursementGrandTotal)}">₹0.00</strong>
+            </span>
+        </div>
+
+        <div class="table-responsive">
                     <table class="table table-custom table-hover align-middle mb-0">
                         <thead>
                             <tr>
@@ -202,6 +229,15 @@
             </div>
         </form>
 
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            <span class="badge bg-light text-dark border px-3 py-2">
+                Consolidated Count: <strong th:text="${disbursementTotalCount}">0</strong>
+            </span>
+            <span class="badge bg-light text-success border px-3 py-2">
+                Consolidated Total: <strong th:text="${@currencyFormatter.formatInr(disbursementGrandTotal)}">₹0.00</strong>
+            </span>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-custom table-hover align-middle mb-0">
                 <thead>
@@ -236,6 +272,15 @@
         <div class="alert alert-light border small mb-3">
             <i class="bi bi-info-circle me-1"></i>
             Applications awaiting reviewer decision where more than 2 calendar days have elapsed since submission. Applications exactly 2 days old are not overdue; 3 days or more are flagged as overdue.
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            <span class="badge bg-light text-dark border px-3 py-2">
+                Consolidated Count: <strong th:text="${disbursementTotalCount}">0</strong>
+            </span>
+            <span class="badge bg-light text-success border px-3 py-2">
+                Consolidated Total: <strong th:text="${@currencyFormatter.formatInr(disbursementGrandTotal)}">₹0.00</strong>
+            </span>
         </div>
 
         <div class="table-responsive">
@@ -289,6 +334,15 @@
             Returns each customer once who has placed at least one loan application, but has never received any loan disbursement across any of their applications.
         </div>
 
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            <span class="badge bg-light text-dark border px-3 py-2">
+                Consolidated Count: <strong th:text="${disbursementTotalCount}">0</strong>
+            </span>
+            <span class="badge bg-light text-success border px-3 py-2">
+                Consolidated Total: <strong th:text="${@currencyFormatter.formatInr(disbursementGrandTotal)}">₹0.00</strong>
+            </span>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-custom table-hover align-middle mb-0">
                 <thead>
@@ -328,6 +382,15 @@
         <div class="alert alert-light border small mb-3">
             <i class="bi bi-info-circle me-1"></i>
             Identifies customers who have applied for more than one loan across products. Computed using SQL <code>GROUP BY customer_id HAVING COUNT(application_id) > 1</code>.
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            <span class="badge bg-light text-dark border px-3 py-2">
+                Consolidated Count: <strong th:text="${disbursementTotalCount}">0</strong>
+            </span>
+            <span class="badge bg-light text-success border px-3 py-2">
+                Consolidated Total: <strong th:text="${@currencyFormatter.formatInr(disbursementGrandTotal)}">₹0.00</strong>
+            </span>
         </div>
 
         <div class="table-responsive">

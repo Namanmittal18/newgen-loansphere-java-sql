@@ -32,6 +32,7 @@ CREATE TABLE CUSTOMER (
     kyc_type VARCHAR(30) NOT NULL,
     kyc_reference VARCHAR(50) NOT NULL,
     kyc_status VARCHAR(20) NOT NULL DEFAULT 'VERIFIED',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT chk_mobile_length CHECK (CHAR_LENGTH(mobile_number) = 10)
@@ -53,7 +54,7 @@ CREATE TABLE LOAN_APPLICATION (
     existing_monthly_obligations DECIMAL(15, 2) NOT NULL,
     annual_interest_rate DECIMAL(5, 2) NOT NULL,
     proposed_emi DECIMAL(15, 2) NOT NULL,
-    foir_percentage DECIMAL(5, 2) NOT NULL,
+    foir_percentage DECIMAL(6, 2) NOT NULL,
     eligible BOOLEAN NOT NULL DEFAULT FALSE,
     eligibility_reasons TEXT,
     status VARCHAR(30) NOT NULL DEFAULT 'DRAFT',

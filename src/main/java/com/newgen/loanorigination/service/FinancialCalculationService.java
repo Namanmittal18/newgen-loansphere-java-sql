@@ -78,7 +78,11 @@ public class FinancialCalculationService {
                 .multiply(BigDecimal.valueOf(100), MC_PRECISE)
                 .divide(monthlyNetIncome, MC_PRECISE);
 
-        return foir.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal rounded = foir.setScale(2, RoundingMode.HALF_UP);
+        if (rounded.compareTo(new BigDecimal("9999.99")) > 0) {
+            throw new IllegalArgumentException("Calculated FOIR (" + rounded + "%) exceeds maximum supported precision (9999.99%).");
+        }
+        return rounded;
     }
 
     /**
