@@ -6,6 +6,8 @@ import com.newgen.loanorigination.dao.SystemAlertDAO;
 import com.newgen.loanorigination.dao.UtilityRunDAO;
 import com.newgen.loanorigination.scheduler.CoreBankingScheduler;
 import com.newgen.loanorigination.scheduler.OverdueReviewScheduler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +22,8 @@ import java.time.LocalDate;
 @Controller
 @RequestMapping("/utilities")
 public class UtilityController {
+
+    private static final Logger log = LoggerFactory.getLogger(UtilityController.class);
 
     private final OverdueReviewScheduler overdueReviewScheduler;
     private final CoreBankingScheduler coreBankingScheduler;
@@ -59,11 +63,20 @@ public class UtilityController {
             OverdueReviewScheduler.UtilityExecutionSummary summary =
                     overdueReviewScheduler.runUtilityNow(simulatedDate);
 
-            redirectAttributes.addFlashAttribute("successMessage", String.format(
-                    "Overdue Review Utility executed successfully! [Run #%d] Processed: %d, Alerts Created: %d, CSV Export: %s",
-                    summary.getRunId(), summary.getProcessedCount(), summary.getAlertsCreated(), summary.getOutputFilePath()));
+            int processed = summary.getProcessedCount();
+            int alerts = summary.getAlertsCreated();
+            if (processed == 0) {
+                redirectAttributes.addFlashAttribute("successMessage",
+                        "No pending applications to review.");
+            } else {
+                redirectAttributes.addFlashAttribute("successMessage", String.format(
+                        "Review check completed. %d pending applications reviewed. %d new overdue alerts generated.",
+                        processed, alerts));
+            }
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Utility execution failed: " + e.getMessage());
+            log.error("Overdue review check failed", e);
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Overdue review check could not be completed. Please check the server logs.");
         }
         return "redirect:/utilities";
     }
@@ -72,11 +85,27 @@ public class UtilityController {
     public String runCoreDataPushNow(RedirectAttributes redirectAttributes) {
         try {
             CoreBankingScheduler.CorePushExecutionSummary summary = coreBankingScheduler.runCoreDataPushNow();
-            redirectAttributes.addFlashAttribute("successMessage", String.format(
-                    "CoreDataPush Worker finished. Records Claimed: %d, Successfully Synced to NG_CORE_BANKING: %d",
-                    summary.getProcessedCount(), summary.getSuccessfulCount()));
+            int processed = summary.getProcessedCount();
+            int synced = summary.getSuccessfulCount();
+            if (processed == 0) {
+                redirectAttributes.addFlashAttribute("successMessage",
+                        "No pending loan records to synchronize.");
+            } else if (synced == processed) {
+                redirectAttributes.addFlashAttribute("successMessage",
+                        synced + " loan records successfully synchronized with Core Banking.");
+            } else if (synced > 0) {
+                redirectAttributes.addFlashAttribute("errorMessage", String.format(
+                        "%d of %d loan records synchronized with Core Banking. %d failed and will be retried.",
+                        synced, processed, processed - synced));
+            } else {
+                redirectAttributes.addFlashAttribute("errorMessage", String.format(
+                        "Synchronization failed for %d pending loan records. They will be retried.",
+                        processed));
+            }
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "CoreDataPush execution failed: " + e.getMessage());
+            log.error("Core Banking synchronization failed", e);
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Core Banking synchronization could not be completed. Please check the server logs.");
         }
         return "redirect:/utilities";
     }
