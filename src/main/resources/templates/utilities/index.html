@@ -68,12 +68,12 @@
                         <div class="ls-kpi-icon cream"><i class="bi bi-alarm"></i></div>
                         <div>
                             <h2 class="ls-section-title mb-0">Overdue Review Utility</h2>
-                            <span class="badge badge-status-UNDER_REVIEW mt-1">Daily Scheduled</span>
+                            <span class="badge badge-status-UNDER_REVIEW mt-1">Runs Daily</span>
                         </div>
                     </div>
                 </div>
                 <p class="text-muted small mb-4">
-                    Flags <code>UNDER_REVIEW</code> applications waiting &gt; 2 calendar days with <code>REVIEW_OVERDUE</code> alerts and exports <code>pending_reviews_YYYYMMDD.csv</code>.
+                    Identifies applications awaiting review for more than two days, generates alerts and exports pending review reports.
                 </p>
 
                 <form th:action="@{/utilities/overdue/run}" method="post" class="mt-auto pt-3 border-top">
@@ -100,17 +100,17 @@
                         <div class="ls-kpi-icon mint"><i class="bi bi-arrow-repeat"></i></div>
                         <div>
                             <h2 class="ls-section-title mb-0">CoreDataPush Utility</h2>
-                            <span class="badge badge-status-EXIT mt-1">Continuous Daemon</span>
+                            <span class="badge badge-status-EXIT mt-1">Runs Automatically</span>
                         </div>
                     </div>
                 </div>
                 <p class="text-muted small mb-4">
-                    Claims <code>DISBURSED</code> applications, writes records to <code>NG_CORE_BANKING</code>, and atomically advances status to <code>EXIT</code>.
+                    Synchronizes completed loan disbursements with the core banking system and completes the loan workflow.
                 </p>
 
                 <form th:action="@{/utilities/corepush/run}" method="post" class="mt-auto pt-3 border-top">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <span class="small text-muted">Destination: <code>NG_CORE_BANKING</code></span>
+                        <span class="small text-muted">Destination: Core Banking System</span>
                         <button type="submit" class="btn btn-success">
                             <i class="bi bi-cloud-upload me-1"></i> Run CoreDataPush Now
                         </button>
